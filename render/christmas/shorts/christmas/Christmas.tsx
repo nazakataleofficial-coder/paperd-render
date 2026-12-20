@@ -1,48 +1,35 @@
-// PaperD Films · F01 "Your Toothpaste Just Ruined This Juice"
-// Facts: SLS detergent in most toothpastes mutes sweet receptors + strips phospholipid
-// layer that inhibits bitter receptors; citric acid then tastes bitter. Temporary.
-// Sources: Scientific American (Bartoshuk) + Live Science (Crosby/ACS, DeSimone 1980).
-import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+// PaperD Films A01 · "Goldfish Remember Way More Than 3 Seconds"
+// Correction angle locked: the 3-second claim has no traced study; goldfish learn
+// feeding time (Gee et al. 1994 lever, 4 weeks) and smells (3+ months).
+// Caveat in script scene 9: NOT perfect/unlimited memory — task + training.
+// Painted tank world, Style-8 captions, hook first 5s. No render yet.
+import React, { useEffect, useMemo, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, registerRoot, Composition, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { buildCharacter, disposeCharacter, type Env, type Style3 } from "../../kit/character/build";
-import { type Pose3, type V3, type Face } from "../../kit/character/skeleton";
 import { Builder } from "../../kit/builder";
 import { inkOutline, INK } from "../../kit/ink";
-import { applySiteLight } from "../../kit/character/paint";
 import { mountLights, skyUrls } from "./lights";
-import { mix, clamp, ramp, blinkAt, talk } from "../../kit/character/motion";
+import { mix, clamp, ramp } from "../../kit/character/motion";
 import { WORDS } from "./words";
 
 export const FPS = 30, WIDTH = 1080, HEIGHT = 1920;
-const D = 0.5;
-export const FRAMES = WORDS[WORDS.length - 1].f1 + 150;
+export const FRAMES = WORDS[WORDS.length - 1].f1 + 52;
 const norm = (s: string) => s.replace(/[^a-z0-9]/gi, "").toLowerCase();
+let seqCursor = 0;
 const seqF = (seq: string) => {
   const want = seq.split(" ").map(norm);
-  for (let i = 0; i + want.length <= WORDS.length; i++)
-    if (want.every((w, k) => norm(WORDS[i + k].t) === w)) return WORDS[i].f0;
+  for (let i = seqCursor; i + want.length <= WORDS.length; i++)
+    if (want.every((w, k) => norm(WORDS[i + k].t) === w)) { seqCursor = i + want.length; return WORDS[i].f0; }
   return 0;
 };
 const wf = (word: string, k = 0) => WORDS.filter((w) => norm(w.t) === norm(word))[k]?.f0 ?? 0;
-const STARTS = ["Why does", "One sip", "And no", "Most toothpastes", "SLS helps",
-  "It strips", "First it", "Then it", "Orange juice has", "With the",
-  "Wait a", "So your", "Would you"].map(seqF);
+const STARTS = ["Do goldfish", "That famous", "But when", "In one experiment", "Then the lever",
+  "After four", "They were not", "Goldfish can also", "That does not", "So three", "Would your"].map(seqF);
 export const BOUNDS = [0, ...STARTS.slice(1).map((f) => Math.max(1, f - 5)), FRAMES];
-const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < 13; i++) if (F >= BOUNDS[i]) sc = i; return sc; };
+const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < 11; i++) if (F >= BOUNDS[i]) sc = i; return sc; };
 const sceneQ = (F: number) => { const sc = sceneOf(F); return clamp((F - BOUNDS[sc]) / Math.max(1, BOUNDS[sc + 1] - BOUNDS[sc])); };
-
-const heroStyle: Style3 = {
-  stripeA: "#14b8a6", stripeB: "#f97316", bandana: "#f97316", dots: "#fff7ed",
-  skin: "#FFE9D2", skinShade: [0.96, 0.8, 0.68], width: 1.12, hat: null, size: 1.06,
-  clothes: [
-    { t: "plain", color: "#14b8a6" },
-    { t: "band", s0: 0.3, s1: 0.44, color: "#0f766e" },
-    { t: "buttons", ang: 0.14, s0: 0.62, s1: 1.05, n: 2, r: 0.034, color: "#fdba74" },
-  ],
-};
 
 function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -50,44 +37,42 @@ function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-const wallTex = tex(1024, 1024, (g) => {
+const waterTex = tex(1024, 1024, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 1024);
-  gr.addColorStop(0, "#312e81"); gr.addColorStop(0.6, "#4338ca"); gr.addColorStop(1, "#5b21b6");
+  gr.addColorStop(0, "#0e5a7a"); gr.addColorStop(0.55, "#0a3d63"); gr.addColorStop(1, "#062544");
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 130; i++) {
-    g.fillStyle = `rgba(255,240,200,${0.25 + (i % 4) * 0.14})`;
-    g.beginPath(); g.arc((i * 173) % 1024, (i * 271) % 1024, 2 + (i % 3) * 1.6, 0, 7); g.fill();
+  // god rays from the surface
+  g.fillStyle = "rgba(186,230,253,0.13)";
+  for (let i = 0; i < 5; i++) {
+    const x = 90 + i * 205;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x + 230, 1024); g.lineTo(x + 60, 1024); g.closePath(); g.fill();
   }
-  for (let i = 0; i < 50; i++) {
-    g.fillStyle = `rgba(192,132,252,0.10)`;
-    g.beginPath(); g.ellipse((i * 211) % 1024, (i * 307) % 1024, 70 + (i % 5) * 24, 30 + (i % 4) * 10, i, 0, 7); g.fill();
+  for (let i = 0; i < 170; i++) {
+    g.fillStyle = `rgba(224,242,254,${0.14 + (i % 4) * 0.09})`;
+    g.beginPath(); g.arc((i * 173) % 1024, (i * 271) % 1024, 1.6 + (i % 3) * 1.6, 0, 7); g.fill();
+  }
+  // distant plant silhouettes
+  g.fillStyle = "rgba(6,60,52,0.55)";
+  for (let i = 0; i < 9; i++) {
+    const x = 40 + i * 118, h = 210 + (i % 4) * 70;
+    g.beginPath(); g.ellipse(x, 1024 - h / 2, 26, h / 2, (i % 3 - 1) * 0.16, 0, 7); g.fill();
   }
 });
-const floorTex = tex(1024, 512, (g) => {
-  g.fillStyle = "#3b2a63"; g.fillRect(0, 0, 1024, 512);
-  for (let r = 0; r < 8; r++) {
-    g.fillStyle = r % 2 ? "#46336f" : "#34245a"; g.fillRect(0, r * 64, 1024, 62);
-    g.fillStyle = "rgba(20,10,40,0.55)"; g.fillRect(0, r * 64 + 60, 1024, 4);
-  }
-});
-floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(3, 2);
-const chipTex = (lines: string[], accent = "#fde047") => tex(640, 320, (g) => {
+const chipTex = (lines: string[], accent = "#7dd3fc") => tex(640, 320, (g) => {
   g.clearRect(0, 0, 640, 320);
   g.beginPath(); g.roundRect(14, 14, 612, 292, 46);
   g.fillStyle = "rgba(42,10,74,0.94)"; g.fill();
   g.lineWidth = 12; g.strokeStyle = "#c084fc"; g.stroke();
   g.textAlign = "center";
-  const n = lines.length;
   lines.forEach((ln, i) => {
-    const size = ln.length > 13 ? 52 : ln.length > 10 ? 64 : ln.length > 8 ? 76 : 104;
+    const size = ln.length > 14 ? 48 : ln.length > 11 ? 58 : ln.length > 8 ? 72 : 100;
     g.font = `900 ${size}px Arial`;
     g.fillStyle = i === 0 ? accent : "#ffffff";
-    g.fillText(ln, 320, 160 + (i - (n - 1) / 2) * 104 + size * 0.36);
+    g.fillText(ln, 320, 160 + (i - (lines.length - 1) / 2) * 100 + size * 0.36);
   });
 });
 const M = (color: string, rough = 0.85) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
-const MT = (t: THREE.Texture, rough = 0.9) => new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0 });
-const MB = (color: string, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, toneMapped: false });
+const MB = (color: string, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
 const EM = (color: string, i = 1.4) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: i, roughness: 0.45 });
 function chip(lines: string[], w: number, accent?: string) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2),
@@ -96,450 +81,353 @@ function chip(lines: string[], w: number, accent?: string) {
   return m;
 }
 
-/* ---------- props ---------- */
-function buildJuice() {
+/* ---------- hero goldfish (faces +x, tail pivot wags, fins flap, mouth breathes) ---------- */
+function buildFish() {
   const g = new THREE.Group();
-  const liquidMat = MB("#f97316");
-  const liquid = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.44, 1.25, 24), liquidMat);
-  liquid.position.y = 0.72; g.add(liquid); g.userData.liquidMat = liquidMat;
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.48, 1.5, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: "#bae6fd", transparent: true, opacity: 0.28, roughness: 0.15, side: THREE.DoubleSide, depthWrite: false }));
-  glass.position.y = 0.78; glass.userData.noInk = true; glass.renderOrder = 3; g.add(glass);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.5, 0.1, 24), M("#e0f2fe", 0.4));
-  base.position.y = 0.05; g.add(base);
+  const orange = M("#f97316", 0.55), orangeD = M("#ea580c", 0.6), cream = M("#ffedd5", 0.7), finM = M("#fdba74", 0.65);
   const B = new Builder();
-  // straw, tilted
-  B.cyl(0.07, 1.7, M("#ec4899", 0.6), 0.28, 1.55, 0, [0, 0, -0.32], 12);
-  B.cyl(0.075, 0.22, M("#ffffff", 0.6), 0.44, 2.05, 0, [0, 0, -0.32], 12);
-  B.cyl(0.075, 0.22, M("#ffffff", 0.6), 0.2, 1.32, 0, [0, 0, -0.32], 12);
-  // orange slice on rim
-  B.cyl(0.32, 0.09, EM("#ea580c", 0.5), -0.42, 1.52, 0.18, [Math.PI / 2.6, 0, 0.35], 20);
-  B.cyl(0.25, 0.1, EM("#fb923c", 0.5), -0.42, 1.52, 0.19, [Math.PI / 2.6, 0, 0.35], 20);
+  B.ball(0.62, orange, 0, 0, 0, [1.45, 1.02, 0.78]);            // body
+  B.ball(0.5, cream, 0.22, -0.3, 0, [1.25, 0.72, 0.66]);        // belly
+  B.ball(0.34, orangeD, 0.62, 0.12, 0, [1.0, 0.92, 0.8]);       // head dome
+  B.ball(0.3, finM, -0.08, 0.62, 0, [1.5, 0.55, 0.22]);         // dorsal fin
+  for (const s of [-1, 1]) B.ball(0.13, M("#f9a8d4", 0.8), 0.66, -0.14, s * 0.34, [0.9, 0.7, 0.45]); // cheeks
   g.add(B.done());
-  // rising bubbles in the juice
-  const bubbles: THREE.Mesh[] = [];
-  for (let i = 0; i < 10; i++) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.045 + (i % 3) * 0.02, 10, 8), MB("#ffedd5", 0.85));
-    b.userData.noInk = true; b.renderOrder = 4; g.add(b); bubbles.push(b);
+  // tail: two-lobed flowing fin on a pivot
+  const tail = new THREE.Group(); tail.position.set(-0.82, 0.02, 0); g.add(tail);
+  const TB = new Builder();
+  TB.ball(0.42, finM, -0.34, 0.3, 0, [1.25, 0.85, 0.2]);
+  TB.ball(0.42, finM, -0.34, -0.3, 0, [1.25, 0.85, 0.2]);
+  TB.ball(0.3, orangeD, -0.12, 0, 0, [1.1, 0.8, 0.3]);
+  tail.add(TB.done());
+  // pectoral fins on pivots
+  const fins: THREE.Group[] = [];
+  for (const s of [-1, 1]) {
+    const fin = new THREE.Group(); fin.position.set(0.28, -0.28, s * 0.42); g.add(fin);
+    const FB = new Builder(); FB.ball(0.17, finM, -0.06, -0.08, s * 0.16, [1.15, 0.6, 0.18]); fin.add(FB.done());
+    fins.push(fin);
   }
-  g.userData.bubbles = bubbles;
+  // eyes (big, both sides of head) + mouth
+  const EB = new Builder();
+  for (const s of [-1, 1]) {
+    EB.ball(0.145, MB("#ffffff"), 0.72, 0.24, s * 0.3, [0.85, 1, 0.7]);
+    EB.ball(0.082, MB("#1e1b4b"), 0.8, 0.24, s * 0.36, [0.7, 1, 0.6]);
+    EB.ball(0.03, MB("#ffffff"), 0.84, 0.31, s * 0.4);
+  }
+  const eyes = EB.done(false); eyes.traverse((o) => { o.userData.noInk = true; }); g.add(eyes);
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.042, 10, 22), M("#c2410c", 0.6));
+  mouth.position.set(0.88, -0.15, 0); mouth.rotation.y = Math.PI / 2; g.add(mouth);
+  const gill = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.028, 8, 26, Math.PI * 1.15), orangeD);
+  gill.position.set(0.38, 0.02, 0.44); gill.rotation.z = Math.PI * 0.92; g.add(gill);
+  g.userData.parts = { tail, fins, mouth, eyes };
   return g;
 }
-function buildOrange() {
-  const g = new THREE.Group(); const B = new Builder();
-  B.ball(0.62, EM("#f97316", 0.45), 0, 0, 0, [1, 0.96, 1]);
-  B.ball(0.56, EM("#fb923c", 0.45), -0.14, 0.18, 0.3, [0.8, 0.7, 0.6]);
-  for (let i = 0; i < 16; i++) {
-    const a = i * 2.4, y = -0.4 + (i % 5) * 0.2;
-    B.ball(0.035, M("#ea580c", 0.8), Math.cos(a) * 0.58, y, Math.sin(a) * 0.58, [1, 1, 1]);
-  }
-  B.cyl(0.05, 0.3, M("#166534", 0.8), 0, 0.68, 0, [0, 0, 0.25], 8);
-  B.ball(0.3, M("#22c55e", 0.75), 0.34, 0.78, 0, [1.25, 0.38, 0.65]);
-  B.ball(0.24, M("#16a34a", 0.75), -0.3, 0.74, 0.05, [1.2, 0.36, 0.6]);
-  g.add(B.done());
-  return g;
-}
-function buildToothbrush() {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(0.2, 1.9, 0.14, M("#38bdf8", 0.55), 0, 0, 0, 0.07);
-  B.box(0.13, 1.1, 0.16, M("#0284c7", 0.55), 0, -0.25, 0.01, 0.05);
-  B.box(0.3, 0.62, 0.16, M("#38bdf8", 0.55), 0, 1.18, 0, 0.07);
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++)
-    B.box(0.07, 0.11, 0.22, M(c === 1 ? "#67e8f9" : "#ffffff", 0.7), -0.09 + c * 0.09, 0.98 + r * 0.14, 0.16, 0.02);
-  // minty paste blob on the bristles
-  B.ball(0.17, M("#5eead4", 0.5), 0, 1.24, 0.3, [1.15, 1.5, 0.75]);
-  B.ball(0.1, M("#ccfbf1", 0.5), 0.05, 1.48, 0.32, [1, 1.3, 0.7]);
-  g.add(B.done());
-  return g;
-}
-function buildTube() {
-  const g = new THREE.Group(); const B = new Builder();
-  B.cyl(0.52, 1.9, M("#f0fdfa", 0.55), 0, 0, 0, [0, 0, 0], 24, 0.34);
-  B.cyl(0.54, 0.5, M("#0f766e", 0.6), 0, -0.55, 0, [0, 0, 0], 24, 0.5);
-  B.cyl(0.36, 0.34, M("#f97316", 0.55), 0, 1.1, 0, [0, 0, 0], 20);
-  B.box(0.72, 0.14, 0.3, M("#ccfbf1", 0.6), 0, -1.0, 0, 0.04);
-  g.add(B.done());
-  const label = chip(["SLS"], 0.95, "#5eead4"); label.position.set(0, 0.28, 0.47); g.add(label);
-  // foam bubbles pouring out of the cap
-  const foam: THREE.Mesh[] = [];
-  for (let i = 0; i < 14; i++) {
-    const f = new THREE.Mesh(new THREE.SphereGeometry(0.09 + (i % 4) * 0.035, 12, 10),
-      new THREE.MeshStandardMaterial({ color: "#ecfeff", transparent: true, opacity: 0.9, roughness: 0.25 }));
-    f.userData.noInk = true; g.add(f); foam.push(f);
-  }
-  g.userData.foam = foam;
-  return g;
-}
-function buildTongue() {
-  const g = new THREE.Group(); const B = new Builder();
-  // big rounded tongue, tip toward camera-right
-  B.ball(0.95, M("#f472b6", 0.7), 0, 0, 0, [1.35, 0.62, 0.95]);
-  B.ball(0.8, M("#f9a8d4", 0.7), -0.25, 0.16, 0.25, [1.2, 0.5, 0.8]);
-  for (let i = 0; i < 26; i++) {
-    const x = -1.05 + (i % 7) * 0.35, z = -0.45 + Math.floor(i / 7) * 0.3;
-    B.ball(0.055, M("#ec4899", 0.75), x, 0.52 - Math.abs(x) * 0.1, z, [1, 0.7, 1]);
-  }
-  g.add(B.done());
-  // sweet receptors (green) front row, bitter receptors (red) back row
-  const sweet: THREE.Mesh[] = [], bitter: THREE.Mesh[] = [];
-  for (let i = 0; i < 5; i++) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 12), EM("#22c55e", 1.5));
-    s.position.set(-0.85 + i * 0.42, 0.66, 0.45); s.userData.noInk = true; g.add(s); sweet.push(s);
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 12), EM("#ef4444", 0.55));
-    b.position.set(-0.85 + i * 0.42, 0.74, -0.15); b.userData.noInk = true; g.add(b); bitter.push(b);
-  }
-  // fatty shield: translucent golden layer floating over the tongue
-  const shield = new THREE.Mesh(new THREE.SphereGeometry(0.98, 24, 16),
-    new THREE.MeshStandardMaterial({ color: "#fde047", transparent: true, opacity: 0.5, roughness: 0.3, depthWrite: false }));
-  shield.scale.set(1.38, 0.55, 0.98); shield.position.y = 0.34;
-  shield.userData.noInk = true; shield.renderOrder = 4; g.add(shield);
-  g.userData.sweet = sweet; g.userData.bitter = bitter; g.userData.shield = shield;
-  return g;
-}
-function buildMint() {
-  const g = new THREE.Group(); const B = new Builder();
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * Math.PI * 2;
-    B.ball(0.42, M(i % 2 ? "#22c55e" : "#16a34a", 0.7), Math.cos(a) * 0.45, Math.sin(a) * 0.45, 0, [1.3, 0.55, 0.4]);
-  }
-  B.ball(0.3, M("#4ade80", 0.7), 0, 0, 0.18, [1.2, 0.8, 0.5]);
-  g.add(B.done());
-  const x = new THREE.Group();
-  for (const rz of [0.78, -0.78]) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.24, 0.1), EM("#ef4444", 1.2));
-    bar.rotation.z = rz; bar.userData.noInk = true; x.add(bar);
-  }
-  x.position.z = 0.45; g.add(x); g.userData.x = x;
-  return g;
-}
+
+/* ---------- props ---------- */
 function buildClock() {
   const g = new THREE.Group(); const B = new Builder();
-  B.cyl(0.72, 0.14, M("#f97316", 0.6), 0, 0, 0, [Math.PI / 2, 0, 0], 28);
-  B.cyl(0.6, 0.16, M("#fff7ed", 0.7), 0, 0, 0.01, [Math.PI / 2, 0, 0], 28);
+  B.cyl(0.78, 0.16, M("#7c3aed", 0.55), 0, 0, 0, [Math.PI / 2, 0, 0], 36);
+  B.cyl(0.66, 0.18, M("#fff7ed", 0.5), 0, 0, 0.01, [Math.PI / 2, 0, 0], 36);
   for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2;
-    B.ball(0.045, M("#431407", 0.7), Math.cos(a) * 0.47, Math.sin(a) * 0.47, 0.11, [1, 1, 0.6]);
+    const a = i * Math.PI / 6;
+    B.ball(i % 3 === 0 ? 0.055 : 0.032, M("#334155", 0.5), Math.sin(a) * 0.53, Math.cos(a) * 0.53, 0.11);
   }
   g.add(B.done());
-  const hour = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.36, 0.05), M("#431407", 0.6));
-  hour.geometry.translate(0, 0.14, 0); hour.position.z = 0.13; g.add(hour);
-  const min = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.52, 0.05), M("#0f766e", 0.6));
-  min.geometry.translate(0, 0.2, 0); min.position.z = 0.15; g.add(min);
-  g.userData.hour = hour; g.userData.min = min;
+  // highlighted one-hour wedge (12 to 1)
+  const wedge = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24, Math.PI / 2 - Math.PI / 6, Math.PI / 6),
+    new THREE.MeshBasicMaterial({ color: "#fbbf24", transparent: true, opacity: 0.75, depthWrite: false }));
+  wedge.position.z = 0.105; wedge.userData.noInk = true; g.add(wedge);
+  const mkHand = (len: number, w: number, col: string) => {
+    const pivot = new THREE.Group(); pivot.position.z = 0.14;
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(w, len, 0.03), MB(col));
+    hand.position.y = len / 2 - 0.06; hand.userData.noInk = true; pivot.add(hand); g.add(pivot);
+    return pivot;
+  };
+  const hour = mkHand(0.4, 0.075, "#1e1b4b"), minute = mkHand(0.58, 0.05, "#dc2626");
+  const pin = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), EM("#f59e0b", 0.9));
+  pin.position.z = 0.16; pin.userData.noInk = true; g.add(pin);
+  g.userData.hands = { hour, minute, wedge };
   return g;
 }
-function buildSugar() {
+function buildLever() {
   const g = new THREE.Group(); const B = new Builder();
-  const pos: [number, number, number][] = [[-0.3, 0, 0], [0.05, 0, 0.1], [0.38, 0, -0.05], [-0.12, 0.34, 0.05], [0.22, 0.34, 0]];
-  pos.forEach((p, i) => B.box(0.34, 0.34, 0.34, M("#ffffff", 0.85), p[0], p[1], p[2], 0.05, [0, i * 0.4, 0]));
+  B.box(0.95, 0.22, 0.7, M("#475569", 0.5), 0, -0.55, 0, 0.05);
+  B.box(0.7, 0.5, 0.55, M("#64748b", 0.5), 0, -0.22, 0, 0.05);
+  B.cyl(0.16, 0.34, M("#f59e0b", 0.45), 0.52, -0.34, 0, [0, 0, 0], 18); // food hopper
   g.add(B.done());
-  const spark: THREE.Mesh[] = [];
-  for (let i = 0; i < 6; i++) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), EM("#fde047", 1.8));
-    s.userData.noInk = true; g.add(s); spark.push(s);
+  const stick = new THREE.Group(); stick.position.set(-0.08, 0.02, 0); g.add(stick);
+  const SB = new Builder();
+  SB.cyl(0.045, 0.95, M("#e2e8f0", 0.35), 0, 0.45, 0, [0, 0, 0], 12);
+  SB.ball(0.15, EM("#ef4444", 0.85), 0, 0.98, 0);
+  stick.add(SB.done());
+  g.userData.stick = stick;
+  return g;
+}
+function buildMagnifierPaper() {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(1.15, 1.45, 0.05, M("#fff7ed", 0.65), 0, 0, 0, 0.03);
+  for (let i = 0; i < 5; i++) B.box(0.82 - (i % 2) * 0.22, 0.07, 0.03, M("#cbd5e1", 0.6), -0.05, 0.48 - i * 0.22, 0.045, 0.02);
+  B.ball(0.17, EM("#fbbf24", 0.9), 0.34, 0.52, 0.06); // question seal
+  g.add(B.done());
+  const mag = new THREE.Group(); mag.position.set(0.42, -0.28, 0.3); mag.rotation.z = -0.5; g.add(mag);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.06, 12, 36), M("#7c3aed", 0.45)); mag.add(ring);
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.38, 32),
+    new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.35, depthWrite: false }));
+  glass.userData.noInk = true; mag.add(glass);
+  const MB2 = new Builder(); MB2.cyl(0.055, 0.62, M("#92400e", 0.6), 0, -0.68, 0, [0, 0, 0], 12); mag.add(MB2.done());
+  // red X over the myth paper
+  for (const r of [0.7, -0.7]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.13, 0.04), EM("#dc2626", 0.8));
+    bar.position.z = 0.12; bar.rotation.z = r; bar.userData.noInk = true; g.add(bar);
   }
-  g.userData.spark = spark;
+  g.userData.mag = mag;
   return g;
 }
-function buildAcidDrops() {
-  const g = new THREE.Group();
-  const drops: THREE.Mesh[] = [];
-  for (let i = 0; i < 8; i++) {
-    const d = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), EM("#a3e635", 1.1));
-    d.scale.set(0.8, 1.35, 0.8); d.userData.noInk = true; g.add(d); drops.push(d);
+function buildCalendar() {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(1.25, 1.35, 0.09, M("#fff7ed", 0.6), 0, 0, 0, 0.04);
+  B.box(1.25, 0.34, 0.1, M("#dc2626", 0.55), 0, 0.52, 0.01, 0.04);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++)
+    B.box(0.11, 0.11, 0.03, M(r * 7 + c < 26 ? "#fbbf24" : "#e2e8f0", 0.55), -0.45 + c * 0.15, 0.22 - r * 0.2, 0.06, 0.02);
+  for (const s of [-1, 1]) B.cyl(0.045, 0.22, M("#475569", 0.4), s * 0.38, 0.76, 0, [0, 0, 0], 10);
+  g.add(B.done());
+  return g;
+}
+function buildBell() {
+  const g = new THREE.Group(); const B = new Builder();
+  B.ball(0.42, EM("#f59e0b", 0.75), 0, 0, 0, [1.15, 0.78, 1.15]);
+  B.cyl(0.5, 0.1, M("#b45309", 0.45), 0, -0.3, 0, [0, 0, 0], 26);
+  B.ball(0.09, M("#92400e", 0.5), 0, 0.38, 0);
+  g.add(B.done());
+  return g;
+}
+function buildPlant(h: number, col: string) {
+  const g = new THREE.Group(); const B = new Builder();
+  for (let i = 0; i < 5; i++) {
+    const lean = (i - 2) * 0.16;
+    B.cyl(0.13, h * (0.75 + (i % 3) * 0.18), M(col, 0.9), (i - 2) * 0.17, h * 0.42, (i % 2) * 0.12 - 0.06, [0, 0, lean], 8, 0.015);
+    B.ball(0.19, M(col, 0.9), (i - 2) * 0.17 - Math.sin(lean) * h * 0.8, h * (0.82 + (i % 3) * 0.16), (i % 2) * 0.12 - 0.06, [0.75, 1.6, 0.75]);
   }
-  g.userData.drops = drops;
+  g.add(B.done());
   return g;
 }
-function buildBars() {
-  const g = new THREE.Group();
-  const sweetBar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1, 0.3), MB("#22c55e"));
-  sweetBar.geometry.translate(0, 0.5, 0); sweetBar.position.x = -0.45; g.add(sweetBar);
-  const bitterBar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1, 0.3), MB("#ef4444"));
-  bitterBar.geometry.translate(0, 0.5, 0); bitterBar.position.x = 0.45; g.add(bitterBar);
-  const sLab = chip(["SWEET"], 0.95, "#86efac"); sLab.position.set(-0.45, -0.42, 0.1); g.add(sLab);
-  const bLab = chip(["BITTER"], 0.95, "#fca5a5"); bLab.position.set(0.45, -0.42, 0.1); g.add(bLab);
-  g.userData.sweetBar = sweetBar; g.userData.bitterBar = bitterBar;
-  return g;
-}
-function buildSun() {
-  const g = new THREE.Group();
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 16), EM("#fde047", 1.5));
-  core.scale.set(1, 1, 0.45); g.add(core);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2;
-    const ray = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.05), MB("#f59e0b", 0.95));
-    ray.position.set(Math.cos(a) * 0.68, Math.sin(a) * 0.68, -0.05); ray.rotation.z = a - Math.PI / 2;
-    ray.userData.noInk = true; g.add(ray); }
+function buildCastle() {
+  const g = new THREE.Group(); const B = new Builder(); const stone = M("#a8a29e", 0.9), roof = M("#7c3aed", 0.7);
+  B.box(1.1, 0.85, 0.7, stone, 0, 0.42, 0, 0.05);
+  for (const s of [-1, 1]) {
+    B.cyl(0.24, 1.25, stone, s * 0.62, 0.62, 0, [0, 0, 0], 14);
+    B.cyl(0.34, 0.55, roof, s * 0.62, 1.5, 0, [0, 0, 0], 14, 0.02);
+  }
+  B.box(0.4, 0.6, 0.1, M("#44403c", 0.8), 0, 0.3, 0.36, 0.08);
+  B.ball(0.11, EM("#fde047", 1.1), 0, 0.68, 0.37);
+  g.add(B.done());
   return g;
 }
 
-const F_ = (p: Partial<Face>): Face => ({ eyes: "O", mouth: "line", brows: { ang: 0.05, height: 0.01 }, ...p });
-const disgust = F_({ eyes: "chevron", mouth: "wavy", mouthOpen: 0.6, brows: { ang: -0.3, height: 0.02 } });
-const blank = F_({ mouth: "o", mouthOpen: 0.55, brows: { ang: -0.22, height: 0.06 } });
-const smile = F_({ mouth: "smile", mouthOpen: 0.7, brows: { ang: 0.1, height: 0.03 } });
-const proud = F_({ mouth: "smile", mouthOpen: 0.55, brows: { ang: 0.16, height: 0.02 } });
-const standFeet = { footR: { p: [-0.35, -1.18, 0.08] as V3, heading: 0 }, footL: { p: [0.35, -1.18, 0.08] as V3, heading: 0 } };
-const POSES: Partial<Pose3>[] = [
-  { handR: [0.62, 1.95, 0.55], handL: [-0.75, 0.65, 0.6], head: { turn: 0.42, tilt: 0.16 }, face: disgust },
-  { handR: [1.05, 1.7, 0.6], handL: [-0.95, 1.5, 0.6], head: { turn: 0.45, tilt: -0.1 }, face: disgust },
-  { handR: [1.1, 1.25, 0.65], handL: [-0.7, 0.7, 0.65], turn: 0.15, head: { turn: 0.5, tilt: 0.05 }, face: proud },
-  { handR: [1.05, 1.5, 0.6], handL: [-0.8, 0.75, 0.6], head: { turn: 0.5, tilt: -0.05 }, face: blank },
-  { handR: [0.95, 1.85, 0.6], handL: [-0.85, 0.8, 0.6], head: { turn: 0.45, tilt: 0.08 }, face: smile },
-  { handR: [1.0, 1.35, 0.7], handL: [-0.9, 1.1, 0.65], head: { turn: 0.48, tilt: 0.02 }, face: blank },
-  { handR: [0.95, 1.0, 0.65], handL: [-0.8, 0.7, 0.6], head: { turn: 0.42, tilt: 0.12 }, face: disgust },
-  { handR: [1.05, 1.45, 0.65], handL: [-0.85, 0.85, 0.65], head: { turn: 0.5, tilt: -0.06 }, face: blank },
-  { handR: [0.95, 1.55, 0.6], handL: [-0.95, 1.55, 0.6], head: { turn: 0.42, tilt: -0.06 }, face: smile },
-  { handR: [1.05, 1.2, 0.65], handL: [-0.8, 0.75, 0.6], head: { turn: 0.48, tilt: 0.1 }, face: disgust },
-  { handR: [1.1, 1.6, 0.65], handL: [-0.75, 0.8, 0.6], head: { turn: 0.45, tilt: -0.04 }, face: smile },
-  { handR: [0.85, 1.8, 0.45], handL: [-0.75, 0.65, 0.6], head: { turn: 0.35, tilt: 0.1 }, face: proud },
-  { handR: [1.05, 1.35, 0.65], handL: [-0.85, 0.85, 0.6], head: { turn: 0.45, tilt: 0.05 }, face: smile },
-];
-const BLINKS = [170, 340, 520, 700, 880, 1060, 1240, 1420, 1600, 1780];
-function animPose(sc: number, F: number): Pose3 {
-  const t = F / FPS;
-  const pose: Pose3 = JSON.parse(JSON.stringify({ hips: [0, 0, 0], turn: 0, ...standFeet, face: smile, ...POSES[sc] }));
-  const breath = Math.sin(t * 2.6);
-  pose.hips[1] += breath * 0.016 + Math.abs(Math.sin(t * 2.9)) * 0.02;
-  if (pose.head) { pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 1.3) * 0.03;
-    pose.head.turn = (pose.head.turn ?? 0) + Math.sin(t * 0.9) * 0.04; }
-  pose.handR[1] += breath * 0.02 + Math.sin(F * 2.1) * 0.012;
-  pose.handL[1] += breath * 0.02 + Math.sin(F * 2.3 + 1.4) * 0.012;
-  pose.face.blink = Math.max(pose.face.blink ?? 0, blinkAt(F, BLINKS));
-  pose.face.eyesY = Math.sin(t * 0.75) * 0.012;
-  const tk = talk(F, WORDS);
-  if (tk.talking) { pose.face.mouth = "talk"; pose.face.talk = tk.mouth; }
-  if (sc === 0) { // recoil from the glass
-    pose.hips[0] -= Math.sin(Math.min(1, sceneQ(F) * 2) * Math.PI) * 0.05;
-    if (pose.head) pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 3.1) * 0.05;
-  }
-  if (sc === 1) { pose.handR[1] += Math.sin(t * 5.2) * 0.07; pose.handL[1] += Math.cos(t * 5.2) * 0.07; }
-  if (sc === 2 && pose.head) pose.head.turn = 0.5 + Math.sin(t * 6.0) * 0.16; // "no" head shake
-  if (sc === 3) pose.handR[1] += Math.sin(t * 3.6) * 0.08;
-  if (sc === 4) pose.handR[0] += Math.sin(t * 7.0) * 0.14; // brushing mime
-  if (sc === 5) { pose.handR[1] += Math.sin(t * 4.2) * 0.07; pose.handL[1] += Math.cos(t * 4.2) * 0.07; }
-  if (sc === 6) pose.hips[1] -= Math.abs(Math.sin(t * 2.2)) * 0.02;
-  if (sc === 7) pose.handR[0] += Math.sin(F * 1.5) * 0.07;
-  if (sc === 8) { pose.handR[1] += Math.sin(t * 3.2) * 0.07; pose.handL[1] += Math.cos(t * 3.2) * 0.07; }
-  if (sc === 9 && pose.head) pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 2.6) * 0.05;
-  if (sc === 10) pose.handR[0] += Math.sin(t * 2.4) * 0.06;
-  if (sc === 11) { pose.handR[0] = 0.85 + Math.sin(F * 1.7) * 0.08; pose.handR[1] = 1.8 + Math.cos(F * 1.7) * 0.05; }
-  if (sc === 12) pose.handR[1] += Math.sin(t * 4.4) * 0.06;
-  return pose;
-}
-
-/* ---------- world: painted purple bathroom-kitchen, hero left, props right ---------- */
+/* ---------- world ---------- */
 function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
-  gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.18;
+  gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.2;
   const L = mountLights(scene, gl);
   const root = new THREE.Group(); scene.add(root);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(26, 18), MT(wallTex, 0.95));
-  wall.position.set(0, 4.2, -3.4); wall.userData.noInk = true; root.add(wall);
-  const warmKey = new THREE.PointLight("#ffd9a0", 18, 20, 1.6); warmKey.position.set(-1.8, 4.6, 3.4); root.add(warmKey);
-  const orangeGlow = new THREE.PointLight("#fdba74", 10, 11, 1.8); orangeGlow.position.set(1.2, 3.0, 0.8); root.add(orangeGlow);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 15), MT(floorTex, 0.92));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 1.6); floor.receiveShadow = true; floor.userData.noInk = true; root.add(floor);
-  const RB = new Builder();
-  RB.cyl(1.7, 0.05, M("#5b21b6", 0.95), -0.1, 0.03, 1.35, [0, 0, 0], 36);
-  RB.cyl(1.3, 0.055, M("#7c3aed", 0.95), -0.1, 0.035, 1.35, [0, 0, 0], 36);
-  RB.cyl(0.85, 0.06, M("#c084fc", 0.95), -0.1, 0.04, 1.35, [0, 0, 0], 36);
-  RB.box(9, 0.3, 0.12, M("#e9d5ff", 0.85), 0, 0.15, -3.3, 0.02);
-  for (let i = 0; i < 5; i++) {
-    const x = -2.6 + i * 1.3;
-    RB.cyl(0.02, 0.7 + (i % 3) * 0.25, M("#1f2937", 0.8), x, 6.1, -2.6);
-    RB.ball(0.16, EM(i % 2 ? "#fde047" : "#fdba74", 1.5), x, 5.65 - (i % 3) * 0.25, -2.6);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ map: waterTex }));
+  back.position.set(0, 5, -9); back.userData.noInk = true; root.add(back);
+  const warmKey = new THREE.PointLight("#ffd9a0", 15, 18, 1.7); warmKey.position.set(-1.6, 4.4, 3.2); root.add(warmKey);
+  const aquaGlow = new THREE.PointLight("#38bdf8", 11, 13, 1.8); aquaGlow.position.set(0.6, 3.8, 1.8); root.add(aquaGlow);
+  // sandy floor + pebbles
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), M("#e7c98a", 0.96));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, 1.5); ground.receiveShadow = true; ground.userData.noInk = true; root.add(ground);
+  const pebB = new Builder();
+  const pebCols = ["#d97706", "#0369a1", "#be185d", "#4d7c0f", "#7e22ce", "#e2e8f0"];
+  for (let i = 0; i < 46; i++)
+    pebB.ball(0.055 + (i % 4) * 0.022, M(pebCols[i % 6], 0.7), -3.3 + ((i * 1.37) % 6.6), 0.05, -1.6 + ((i * 0.83) % 3.6), [1.25, 0.55, 1]);
+  const pebbles = pebB.done(false); pebbles.traverse((o) => { o.userData.noInk = true; }); root.add(pebbles);
+  const castle = buildCastle(); castle.position.set(-1.95, 0, -2.2); castle.scale.setScalar(0.95); root.add(castle);
+  const plantCols = ["#15803d", "#16a34a", "#0d9488"];
+  [[-3.0, -1.7, 2.3], [3.05, -1.8, 2.6], [-1.5, -2.6, 1.7], [1.7, -2.7, 1.9]].forEach(([x, z, h], i) => {
+    const p = buildPlant(h, plantCols[i % 3]); p.position.set(x, 0, z); root.add(p);
+  });
+  const fg = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const p = buildPlant(1.9, s < 0 ? "#166534" : "#0f766e"); p.position.set(s * 2.25, -0.25, 2.7); fg.add(p);
+    const rockB = new Builder();
+    rockB.ball(0.55, M("#78716c", 0.95), s * 1.75, 0.02, 2.45, [1.3, 0.6, 0.9]);
+    rockB.ball(0.36, M("#a8a29e", 0.95), s * 1.25, 0.0, 2.75, [1.2, 0.55, 0.9]);
+    fg.add(rockB.done());
   }
-  // bathroom shelf with bottles, left-back
-  RB.box(1.3, 2.6, 0.4, M("#4c1d95", 0.9), -2.42, 1.3, -2.5, 0.03);
-  const bottleCols = ["#38bdf8", "#f97316", "#5eead4", "#f472b6", "#fde047", "#a3e635"];
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
-    const x = -2.82 + c * 0.27, y = 0.62 + r * 0.82;
-    RB.cyl(0.09, 0.52, M(bottleCols[(r * 4 + c) % 6], 0.6), x, y, -2.28, [0, 0, 0], 12);
-    RB.cyl(0.05, 0.14, M("#ffffff", 0.6), x, y + 0.33, -2.28, [0, 0, 0], 10);
+  root.add(fg);
+  // rising bubbles
+  const dotTex = tex(128, 128, (g) => {
+    g.strokeStyle = "rgba(224,242,254,0.95)"; g.lineWidth = 7;
+    g.beginPath(); g.arc(64, 64, 48, 0, 7); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.85)";
+    g.beginPath(); g.arc(44, 42, 11, 0, 7); g.fill();
+  });
+  const bubbles: THREE.Sprite[] = [];
+  for (let i = 0; i < 42; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, transparent: true, opacity: 0.75, depthWrite: false }));
+    sp.scale.setScalar(0.09 + (i % 4) * 0.05); sp.userData.seed = i * 37.7; root.add(sp); bubbles.push(sp);
   }
-  // counter the props stand on
-  RB.box(2.6, 0.18, 1.3, M("#134e4a", 0.8), 1.0, 0.92, -0.35, 0.04);
-  RB.box(2.4, 0.85, 1.1, M("#0f766e", 0.85), 1.0, 0.45, -0.35, 0.04);
-  RB.box(1.0, 0.55, 0.06, M("#115e59", 0.85), 0.45, 0.48, 0.22, 0.03);
-  RB.box(1.0, 0.55, 0.06, M("#115e59", 0.85), 1.55, 0.48, 0.22, 0.03);
-  RB.box(0.4, 0.07, 0.08, M("#fde047", 0.6), 0.45, 0.62, 0.27, 0.03);
-  RB.box(0.4, 0.07, 0.08, M("#fde047", 0.6), 1.55, 0.62, 0.27, 0.03);
-  root.add(RB.done());
-
-  const juice = buildJuice(); juice.position.set(1.0, 1.02, -0.2); root.add(juice);
-  const orange = buildOrange(); orange.position.set(0.95, 2.75, -0.2); root.add(orange);
-  const brush = buildToothbrush(); brush.position.set(1.75, 1.95, -0.1); brush.rotation.z = 0.5; root.add(brush);
-  const tube = buildTube(); tube.position.set(0.95, 2.5, -0.2); tube.rotation.z = -0.12; root.add(tube);
-  const tongue = buildTongue(); tongue.position.set(0.95, 2.45, -0.15); root.add(tongue);
-  const mint = buildMint(); mint.position.set(0.3, 3.3, -0.1); mint.scale.setScalar(0.9); root.add(mint);
-  const clock = buildClock(); clock.position.set(1.8, 3.9, -0.6); root.add(clock);
-  const sugar = buildSugar(); sugar.position.set(0.25, 1.45, 0.15); root.add(sugar);
-  const acid = buildAcidDrops(); acid.position.set(1.7, 2.6, 0.1); root.add(acid);
-  const bars = buildBars(); bars.position.set(0.95, 1.85, -0.1); root.add(bars);
-  const sun = buildSun(); sun.position.set(-1.55, 4.75, -1.2); root.add(sun);
-  const chipAt = (lines: string[], w: number, accent?: string) => {
-    const c = chip(lines, w, accent); c.position.set(0.25, 5.55, -1.0); root.add(c); return c;
+  /* actors */
+  const hero = buildFish(); root.add(hero);
+  const clock = buildClock(); clock.position.set(1.35, 3.35, -0.85); clock.scale.setScalar(1.15); root.add(clock);
+  const lever = buildLever(); lever.position.set(1.45, 2.15, -0.55); lever.scale.setScalar(1.25); root.add(lever);
+  const paper = buildMagnifierPaper(); paper.position.set(1.3, 3.2, -0.8); paper.rotation.z = -0.06; root.add(paper);
+  const calendar = buildCalendar(); calendar.position.set(1.15, 4.0, -0.95); calendar.scale.setScalar(0.92); root.add(calendar);
+  const bell = buildBell(); bell.position.set(1.72, 4.35, -0.8); bell.scale.setScalar(0.92); root.add(bell);
+  // food pellets (lever scenes) + smell dots (scene 8) + flakes from top (scene 11)
+  const pellets: THREE.Mesh[] = [];
+  for (let i = 0; i < 9; i++) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), EM("#b45309", 0.55));
+    p.userData.seed = i; p.userData.noInk = true; root.add(p); pellets.push(p);
+  }
+  const smellCols = ["#f472b6", "#a3e635", "#fbbf24", "#38bdf8", "#c084fc"];
+  const smells: THREE.Mesh[] = [];
+  for (let i = 0; i < 15; i++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), EM(smellCols[i % 5], 1.15));
+    s.userData.seed = i * 2.399; s.userData.noInk = true; root.add(s); smells.push(s);
+  }
+  const flakes: THREE.Mesh[] = [];
+  for (let i = 0; i < 12; i++) {
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.025, 10), EM("#d97706", 0.6));
+    f.userData.seed = i; f.userData.noInk = true; root.add(f); flakes.push(f);
+  }
+  const chips: Record<string, THREE.Mesh> = {};
+  const mkChip = (key: string, lines: string[], x: number, y: number, w = 2.4, accent?: string) => {
+    const c = chip(lines, w, accent); c.position.set(x, y, 0.9); root.add(c); chips[key] = c;
   };
-  const sipChip = chipAt(["ONE SIP", "TURNS NASTY"], 2.5, "#fca5a5");
-  const mintChip = chipAt(["NOT JUST", "THE MINT"], 2.45, "#86efac");
-  const slsChip = chipAt(["FOAMING DETERGENT", "CALLED SLS"], 2.65, "#5eead4");
-  const cleanChip = chipAt(["CLEANS TEETH", "CHANGES TASTE"], 2.6, "#7dd3fc");
-  const shieldChip = chipAt(["STRIPS THE", "FATTY SHIELD"], 2.55, "#fde047");
-  const sweetChip = chipAt(["SWEETNESS", "MUTED"], 2.45, "#86efac");
-  const bitterChip = chipAt(["BITTERNESS", "EXPOSED"], 2.5, "#fca5a5");
-  const acidChip = chipAt(["SUGAR +", "CITRIC ACID"], 2.5, "#bef264");
-  const loudChip = chipAt(["SWEET MUTED", "BITTER LOUD"], 2.55, "#fca5a5");
-  const washChip = chipAt(["SALIVA WASHES", "IT AWAY"], 2.55, "#7dd3fc");
-  const loopChip = chipAt(["THE JUICE IS FINE", "TONGUE REWIRED"], 2.65, "#fdba74");
-  const commentChip = chipAt(["TELL ME IN", "THE COMMENTS"], 2.5, "#7dd3fc");
-  const askChip = chipAt(["BEFORE OR AFTER", "BREAKFAST?"], 2.6, "#fde047");
-
+  mkChip("myth", ["3 SECONDS?", "REALLY?"], 0.25, 5.5, 2.45, "#fca5a5");
+  mkChip("nostudy", ["NO STUDY", "BEHIND IT"], 0.25, 5.5, 2.5, "#fca5a5");
+  mkChip("longer", ["REMEMBER", "FAR LONGER"], 0.25, 5.5, 2.6, "#a3e635");
+  mkChip("lever", ["LEVER = FOOD", "8 GOLDFISH"], 0.1, 5.5, 2.75);
+  mkChip("onehour", ["ONE HOUR", "SAME TIME"], 0.1, 5.5, 2.55, "#fbbf24");
+  mkChip("weeks", ["4 WEEKS", "PRESSING EARLY"], 0.1, 5.5, 2.9, "#fbbf24");
+  mkChip("dinner", ["DINNER", "IS COMING"], 0.25, 5.5, 2.4, "#a3e635");
+  mkChip("smells", ["SMELLS KEPT", "3+ MONTHS"], 0.25, 5.5, 2.7, "#f472b6");
+  mkChip("caveat", ["NOT PERFECT", "FOREVER"], 0.25, 5.5, 2.65, "#fca5a5");
+  mkChip("wayoff", ["3 SECONDS?", "WAY OFF"], 0.25, 5.5, 2.45, "#fde047");
+  mkChip("wait", ["WAIT FOR YOU?", "TELL ME BELOW"], 0.25, 5.5, 2.85, "#fde047");
   inkOutline(root, { width: 0.015, min: 1.4, max: 3.6, filter: (m) => !m.userData.noInk });
-  const chars = new THREE.Group(); chars.scale.setScalar(D); root.add(chars);
 
   const apply = (sc: number, F: number) => {
     const t = F / FPS, q = sceneQ(F);
-    // juice: sweet orange -> murky bitter (sc 1,9) -> back to sweet (sc 10,11,12)
-    const murk = sc === 1 ? q : sc === 9 ? 1 : sc === 0 ? 0.12 : 0;
-    const lm = juice.userData.liquidMat as THREE.MeshBasicMaterial;
-    lm.color.set("#f97316").lerp(new THREE.Color("#4d7c0f"), murk * 0.85);
-    juice.visible = sc === 0 || sc === 1 || sc === 9 || sc === 11 || sc === 12;
-    juice.position.y = 1.02 + Math.sin(t * 2.2) * 0.04;
-    juice.rotation.z = sc === 1 ? Math.sin(t * 7) * 0.03 * q : 0;
-    (juice.userData.bubbles as THREE.Mesh[]).forEach((b, i) => {
-      const ph = (t * 0.35 + i / 10) % 1;
-      b.position.set(Math.sin(i * 2.7) * 0.34, 0.25 + ph * 1.0, Math.cos(i * 2.7) * 0.3);
-    });
-    orange.visible = sc === 2 || sc === 8;
-    if (orange.visible) { orange.rotation.y = Math.sin(t * 1.1) * 0.35;
-      orange.position.set(sc === 2 ? 1.6 : 1.05, (sc === 2 ? 2.3 : 2.85) + Math.sin(t * 2.4) * 0.06, -0.2); }
-    mint.visible = sc === 2;
-    if (mint.visible) {
-      mint.rotation.z = Math.sin(t * 1.8) * 0.12;
-      const x = mint.userData.x as THREE.Group;
-      const xp = sc === 2 && F >= wf("not") ? Math.min(1, (F - wf("not")) / 8) : 0;
-      x.scale.setScalar(Math.max(0.001, xp)); x.visible = xp > 0;
-    }
-    brush.visible = sc === 0 || sc === 4 || sc === 12;
-    if (brush.visible) {
-      brush.position.set(sc === 4 ? 0.95 + Math.sin(t * 7) * 0.22 : 1.72, sc === 4 ? 3.05 : 2.0, -0.05);
-      brush.scale.setScalar(sc === 4 ? 0.8 : 0.72);
-      brush.rotation.z = sc === 4 ? 1.15 + Math.sin(t * 7) * 0.1 : 0.5;
-    }
-    tube.visible = sc === 3;
-    if (tube.visible) {
-      tube.rotation.z = -0.12 + Math.sin(t * 2.6) * 0.05;
-      tube.position.y = 2.3 + Math.sin(t * 2.6) * 0.05;
-      (tube.userData.foam as THREE.Mesh[]).forEach((f, i) => {
-        const ph = (t * 0.5 + i / 14) % 1;
-        f.position.set(Math.sin(i * 3.1) * 0.48 * ph, 1.35 + ph * 0.8, Math.cos(i * 3.1) * 0.3 * ph);
-        f.scale.setScalar(0.6 + ph * 0.9);
-      });
-    }
-    tongue.visible = (sc >= 4 && sc <= 7) || sc === 10 || sc === 11;
-    if (tongue.visible) {
-      tongue.position.y = (sc === 11 ? 3.15 : 2.2) + Math.sin(t * 2.0) * 0.05;
-      tongue.scale.setScalar(sc === 11 ? 0.72 : 1);
-      tongue.position.x = sc === 11 ? 0.35 : 0.95;
-      tongue.rotation.y = Math.sin(t * 0.9) * 0.14;
-      // shield: intact sc4, strips away sc5, gone sc6-8, regrows sc10-11
-      const shield = tongue.userData.shield as THREE.Mesh;
-      let lift = 0;
-      if (sc === 5) lift = q;
-      if (sc === 6 || sc === 7) lift = 1;
-      if (sc === 10) lift = 1 - q;
-      shield.position.y = 0.34 + lift * 1.5;
-      shield.rotation.z = lift * 0.5;
-      (shield.material as THREE.MeshStandardMaterial).opacity = 0.5 * (1 - lift * 0.85);
-      shield.visible = lift < 0.98;
-      // sweet receptors mute from sc6 on, recover sc10
-      const mute = sc === 6 ? q : sc === 7 ? 1 : sc === 10 ? 1 - q : 0;
-      (tongue.userData.sweet as THREE.Mesh[]).forEach((s, i) => {
-        const m = s.material as THREE.MeshStandardMaterial;
-        m.emissiveIntensity = 1.5 * (1 - mute * 0.85);
-        m.color.set("#22c55e").lerp(new THREE.Color("#6b7280"), mute);
-        s.scale.setScalar((1 - mute * 0.35) * (1 + Math.sin(t * 4 + i) * 0.06));
-      });
-      // bitter receptors flare from sc7 on, calm sc10
-      const flare = sc === 7 ? q : sc === 10 ? 1 - q : 0;
-      (tongue.userData.bitter as THREE.Mesh[]).forEach((b, i) => {
-        const m = b.material as THREE.MeshStandardMaterial;
-        m.emissiveIntensity = 0.55 + flare * 1.7;
-        b.scale.setScalar(1 + flare * 0.45 + Math.sin(t * 5 + i * 1.3) * 0.07 * flare);
-      });
-    }
-    sugar.visible = sc === 8;
-    if (sugar.visible) (sugar.userData.spark as THREE.Mesh[]).forEach((s, i) => {
-      const ph = (t * 0.8 + i / 6) % 1;
-      s.position.set(-0.4 + (i % 3) * 0.4, 0.55 + ph * 0.5, 0.25);
-      s.scale.setScalar(1 - ph * 0.6);
-    });
-    acid.visible = sc === 8 || sc === 9;
-    if (acid.visible) (acid.userData.drops as THREE.Mesh[]).forEach((d, i) => {
-      const ph = (t * 0.7 + i / 8) % 1;
-      d.position.set(Math.sin(i * 2.2) * 0.35, 0.9 - ph * 1.5, Math.cos(i * 2.2) * 0.25);
-    });
-    bars.visible = sc === 9;
-    if (bars.visible) {
-      (bars.userData.sweetBar as THREE.Mesh).scale.y = 1.35 - q * 1.05;
-      (bars.userData.bitterBar as THREE.Mesh).scale.y = 0.45 + q * 1.25;
-      bars.position.x = 0.5; bars.position.y = 1.9;
-      juice.position.x = 1.85; juice.scale.setScalar(0.8);
-    } else { juice.position.x = 1.0; juice.scale.setScalar(1); }
-    clock.visible = sc === 10;
+    // hero placement per scene (VO subject, large, never cropped); scene 10 = scene 0 pose (loop)
+    const heroPose: Record<number, [number, number, number]> = {
+      0: [-0.32, 3.0, 1.15], 1: [-0.85, 3.05, 1.02], 2: [-0.3, 3.05, 1.28],
+      3: [-0.8, 2.95, 1.05], 4: [-0.68, 3.0, 1.0], 5: [-0.8, 2.95, 1.05],
+      6: [-0.4, 3.05, 1.24], 7: [-0.5, 3.0, 1.15], 8: [-0.4, 3.05, 1.18],
+      9: [-0.32, 3.0, 1.15], 10: [-0.25, 2.9, 1.18],
+    };
+    const [hx, hy, hs] = heroPose[sc];
+    const swim = sc === 3 || sc === 5 ? Math.sin(q * Math.PI * 2) * 0.34 : Math.sin(t * 1.15) * 0.09;
+    hero.position.set(hx + swim, hy + Math.sin(t * 1.9) * 0.09, -0.55);
+    hero.scale.setScalar(hs);
+    hero.rotation.y = -0.32 + Math.sin(t * 0.8) * 0.13 + (sc === 3 || sc === 5 ? Math.cos(q * Math.PI * 2) * 0.22 : 0);
+    hero.rotation.z = Math.sin(t * 1.4) * 0.045;
+    const parts = hero.userData.parts as { tail: THREE.Group; fins: THREE.Group[]; mouth: THREE.Mesh; eyes: THREE.Group };
+    parts.tail.rotation.y = Math.sin(t * 6.2) * 0.42;
+    parts.fins.forEach((fin, i) => { fin.rotation.x = (i === 0 ? -1 : 1) * (0.25 + Math.sin(t * 5.1) * 0.4); });
+    const mouthOpen = 0.75 + Math.max(0, Math.sin(t * 2.6)) * 0.55;
+    parts.mouth.scale.set(1, mouthOpen, 1);
+    clock.visible = sc === 0 || sc === 4 || sc === 5;
     if (clock.visible) {
-      (clock.userData.min as THREE.Mesh).rotation.z = -q * Math.PI * 4;
-      (clock.userData.hour as THREE.Mesh).rotation.z = -0.6 - q * Math.PI / 3;
+      const hands = clock.userData.hands as { hour: THREE.Group; minute: THREE.Group; wedge: THREE.Mesh };
+      if (sc === 0) { // myth: hands spin fast, 3 seconds ticking away
+        hands.minute.rotation.z = -t * 4.2; hands.hour.rotation.z = -t * 0.35;
+        clock.position.set(1.45, 3.35 + Math.sin(t * 2.2) * 0.05, -0.85); clock.scale.setScalar(1.0);
+      } else if (sc === 4) { // one hour only: minute sweeps to the wedge and stops
+        const sweep = ramp(F, BOUNDS[4] + 8, wf("hour") + 26);
+        hands.minute.rotation.z = -sweep * Math.PI * 2; hands.hour.rotation.z = -sweep * (Math.PI / 6);
+        clock.position.set(1.35, 3.35, -0.85); clock.scale.setScalar(1.22);
+      } else { // pressing early: minute approaching the hour
+        hands.minute.rotation.z = -(0.72 + q * 0.24) * Math.PI * 2; hands.hour.rotation.z = -0.16 * Math.PI;
+        clock.position.set(1.72, 3.15, -0.9); clock.scale.setScalar(0.66);
+      }
+      (hands.wedge.material as THREE.MeshBasicMaterial).opacity = sc === 0 ? 0.25 : 0.8;
     }
-    sun.visible = sc === 12;
-    if (sun.visible) { sun.rotation.z = t * 0.25; sun.position.y = 4.75 + Math.sin(t * 2.0) * 0.07; }
-    sipChip.visible = sc === 1;
-    mintChip.visible = sc === 2;
-    slsChip.visible = sc === 3;
-    cleanChip.visible = sc === 4;
-    shieldChip.visible = sc === 5;
-    sweetChip.visible = sc === 6;
-    bitterChip.visible = sc === 7;
-    acidChip.visible = sc === 8;
-    loudChip.visible = sc === 9;
-    washChip.visible = sc === 10;
-    loopChip.visible = sc === 11;
-    askChip.visible = sc === 12 && F < wf("Tell");
-    commentChip.visible = sc === 12 && F >= wf("Tell");
-    if (commentChip.visible) commentChip.scale.setScalar(0.92 + Math.sin(t * 3.4) * 0.04);
+    lever.visible = sc === 3 || sc === 5 || sc === 6;
+    if (lever.visible) {
+      const stick = lever.userData.stick as THREE.Group;
+      const press = sc === 6 ? Math.max(0, Math.sin(t * 3.4)) : Math.max(0, Math.sin(q * Math.PI * 4));
+      stick.rotation.z = -0.12 - press * 0.5;
+      lever.position.set(sc === 6 ? 1.55 : 1.45, sc === 6 ? 2.0 : 2.15, -0.55);
+    }
+    pellets.forEach((p, i) => {
+      p.visible = sc === 3 || sc === 5 || sc === 6;
+      if (!p.visible) return;
+      const u = (F * 0.016 + i / 9) % 1;
+      p.position.set(1.98 + Math.sin(i * 2.7) * 0.16, 2.05 - u * 1.5, -0.5 + Math.cos(i * 1.9) * 0.14);
+      p.scale.setScalar(1 - u * 0.35);
+    });
+    paper.visible = sc === 1;
+    if (paper.visible) {
+      const mag = paper.userData.mag as THREE.Group;
+      mag.position.x = 0.42 + Math.sin(t * 1.7) * 0.22; mag.position.y = -0.28 + Math.cos(t * 1.3) * 0.18;
+      paper.rotation.z = -0.06 + Math.sin(t * 1.1) * 0.03;
+    }
+    calendar.visible = sc === 5;
+    if (calendar.visible) calendar.rotation.y = Math.sin(t * 1.6) * 0.14;
+    bell.visible = sc === 6;
+    if (bell.visible) { bell.rotation.z = Math.sin(t * 7.5) * 0.22; bell.position.y = 4.35 + Math.abs(Math.sin(t * 7.5)) * 0.06; }
+    smells.forEach((s, i) => {
+      s.visible = sc === 2 || sc === 7 || sc === 8;
+      if (!s.visible) return;
+      const seed = s.userData.seed as number;
+      const u = (F * 0.011 + i / 15) % 1;
+      const ang = seed + u * 2.4, r = 2.05 - u * 1.15;
+      s.position.set(hero.position.x + 0.55 + Math.cos(ang) * r, hero.position.y + 0.25 + Math.sin(ang) * r * 0.8, -0.3);
+      s.scale.setScalar((sc === 7 ? 1.05 : 0.8) + u * 0.8);
+    });
+    flakes.forEach((f, i) => {
+      f.visible = sc === 10;
+      if (!f.visible) return;
+      const u = (F * 0.009 + i / 12) % 1;
+      f.position.set(-0.9 + ((i * 0.37) % 1.9) + Math.sin(F * 0.05 + i) * 0.12, 5.6 - u * 2.9, -0.35);
+      f.rotation.set(F * 0.04 + i, i * 1.3, 0);
+    });
+    const show = (key: string, on: boolean, popFrom = BOUNDS[sc]) => {
+      const c = chips[key]; c.visible = on;
+      if (on) c.scale.setScalar(0.84 + ramp(F, popFrom, popFrom + 11) * 0.16 + Math.sin(t * 3) * 0.012);
+    };
+    show("myth", false); show("nostudy", sc === 1, wf("no"));
+    show("longer", sc === 2, wf("remember")); show("lever", sc === 3, wf("lever"));
+    show("onehour", sc === 4, wf("one", 1)); show("weeks", sc === 5, wf("weeks"));
+    show("dinner", sc === 6, wf("dinner")); show("smells", sc === 7, wf("smells"));
+    show("caveat", sc === 8, wf("perfect")); show("wayoff", sc === 9, wf("off"));
+    show("wait", sc === 10, wf("wait"));
+    bubbles.forEach((sp) => {
+      const seed = sp.userData.seed as number;
+      const y = 0.25 + ((seed + F * 0.017 * (1 + (seed % 3) * 0.35)) % 6.1);
+      sp.position.set(-3.3 + ((seed * 3.1) % 6.6) + Math.sin(F * 0.035 + seed) * 0.14, y, -0.7 - (seed % 4) * 0.55);
+    });
   };
   return {
-    root, chars, apply,
+    root, apply,
     load: async () => { await L.load(skyUrls(staticFile)); },
-    update: (sc: number, cam: THREE.PerspectiveCamera) => {
+    update: (cam: THREE.PerspectiveCamera) => {
       const e = L.blend("afternoon", "afternoon", 0);
-      e.character.color = "#ffe0bd"; e.character.ambient = "#e8c39a";
+      e.character.color = "#ffe0bd"; e.character.ambient = "#bfe3f2";
       L.light.fit(cam, 40, 26); scene.userData.camera = cam;
-      INK.color.set("#1d1030");
+      INK.color.set("#0b2a3d");
       return e;
     },
-    siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string } }) =>
-      applySiteLight(group, { color: e.character.color, ambient: e.character.ambient, lamps: [] }),
   };
 }
 
 type Cam = { pos: V3; target: V3; fov: number };
-const CAMS: Cam[] = Array.from({ length: 13 }, (_, i) => ({
-  pos: [0.12 + (i % 3) * 0.05, 3.12, 7.15 - (i % 2) * 0.18] as V3,
-  target: [0, 2.5, -0.8] as V3, fov: 60,
+type V3 = [number, number, number];
+const CAMS: Cam[] = Array.from({ length: 11 }, (_, i) => ({
+  pos: [0.12 - (i % 3) * 0.05, 3.12, 7.1] as V3, target: [0, 2.52, -0.8] as V3, fov: 60,
 }));
-const PUNCH: [string, number][] = [["bitter", 0], ["nasty", 0], ["mint", 0], ["SLS", 0],
-  ["buds", 0], ["strips", 0], ["sweetness", 0], ["bitterness", 0], ["acid", 0],
-  ["muted", 0], ["saliva", 0], ["rewired", 0], ["breakfast", 0]];
-const punchAt = (F: number) => { let v = 0; for (const [w, k] of PUNCH) { const d = F - wf(w, k);
+const PUNCH_WORDS = ["three", "study", "remember", "lever", "one", "weeks", "dinner", "months", "perfect", "off", "wait"];
+const punchAt = (F: number) => { let v = 0; for (const w of PUNCH_WORDS) { const d = F - wf(w);
   if (d >= 0 && d < 26) v = Math.max(v, Math.sin(Math.min(1, d / 26) * Math.PI) * 3.0); } return v; };
 const camAt = (F: number): Cam => {
   const sc = sceneOf(F), q = sceneQ(F), e = q * q * (3 - 2 * q), c = CAMS[sc];
   const dir = new THREE.Vector3(c.pos[0] - c.target[0], c.pos[1] - c.target[1], c.pos[2] - c.target[2]).normalize();
-  const pan = (sc % 2 ? -1 : 1) * 0.14;
+  const pan = (sc % 2 ? -1 : 1) * 0.15;
   let a: V3 = [c.pos[0] + dir.x * 0.5 + pan, c.pos[1] + dir.y * 0.5 + 0.12, c.pos[2] + dir.z * 0.5];
   let b: V3 = [c.pos[0] - dir.x * 0.28 - pan * 0.35, c.pos[1] - dir.y * 0.28 - 0.03, c.pos[2] - dir.z * 0.28];
   if (sc === 0) a = [...CAMS[0].pos] as V3;
-  if (sc === 12) { a = b; b = [...CAMS[0].pos] as V3; }
+  if (sc === 10) { a = b; b = [...CAMS[0].pos] as V3; }
   const sway = Math.sin(F * 0.045) * 0.028;
   return {
     pos: [mix(a[0], b[0], e) + sway, mix(a[1], b[1], e) + Math.sin(F * 0.06) * 0.017, mix(a[2], b[2], e)],
@@ -547,15 +435,9 @@ const camAt = (F: number): Cam => {
     fov: c.fov + mix(1.1, -1.1, e) - punchAt(F),
   };
 };
-const heroAt = (sc: number, F: number): { pos: V3; scale: number } => {
-  const t = F / FPS;
-  const bob = Math.abs(Math.sin(t * 2.9)) * 0.035;
-  return { pos: [-1.12, 1.24 + bob, 0.05], scale: 1.78 };
-};
 
 const Inner: React.FC = () => {
   const F = useCurrentFrame();
-  const sc = sceneOf(F);
   const { camera, scene, gl, advance, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl), [scene, gl]);
   const [handle] = useState(() => delayRender("skies"));
@@ -565,24 +447,9 @@ const Inner: React.FC = () => {
   cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(new THREE.Vector3(...c.target));
   cam.fov = c.fov; cam.near = 0.05; cam.far = 400; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   W.root.updateMatrixWorld(true);
-  const e = W.update(sc, cam);
-  W.apply(sc, F);
-  const camD = W.chars.worldToLocal(cam.position.clone());
-  const keyD = new THREE.Vector3(...e.character.key.dir);
-  const S = heroAt(sc, F);
-  useLayoutEffect(() => {
-    const wrap = new THREE.Group();
-    wrap.position.set(S.pos[0] / D, S.pos[1] / D, S.pos[2] / D);
-    wrap.scale.setScalar(S.scale);
-    const localCam = camD.clone().sub(wrap.position).divideScalar(S.scale);
-    const env: Env = { cam: [localCam.x, localCam.y, localCam.z], light: [keyD.x, keyD.y, keyD.z],
-      shadow: e.character.shadow, shadowStrength: e.character.shadowStrength, shadowLength: e.character.shadowLength };
-    const g = buildCharacter(animPose(sc, F), heroStyle, env);
-    wrap.add(g);
-    W.chars.add(wrap);
-    W.siteLight(W.chars, e); invalidate();
-    return () => { W.chars.remove(wrap); disposeCharacter(g); };
-  });
+  W.update(cam);
+  W.apply(sceneOf(F), F);
+  invalidate();
   return null;
 };
 
@@ -620,19 +487,19 @@ const Hook: React.FC = () => {
       <div style={{ textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, lineHeight: 1.1,
         transform: `scale(${0.82 + 0.18 * pop})`,
         color: "#ffffff", WebkitTextStroke: "13px #2a0a4a", paintOrder: "stroke", textShadow: glow }}>
-        <div style={{ fontSize: 80, whiteSpace: "nowrap" }}>YOUR TOOTHPASTE</div>
-        <div style={{ fontSize: 80, whiteSpace: "nowrap" }}>RUINED THIS <span style={{ color: "#c084fc" }}>JUICE</span></div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>3-SECOND MEMORY?</div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>TOTAL <span style={{ color: "#fca5a5" }}>MYTH</span></div>
       </div>
     </AbsoluteFill>
   );
 };
 
 export const Film: React.FC = () => (
-  <AbsoluteFill style={{ backgroundColor: "#312e81" }}>
+  <AbsoluteFill style={{ backgroundColor: "#0a3d63" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 400 }}>
       <Inner />
     </ThreeCanvas>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 46%, rgba(0,0,0,0) 58%, rgba(20,8,40,0.35) 100%)", pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 46%, rgba(0,0,0,0) 58%, rgba(3,20,40,0.4) 100%)", pointerEvents: "none" }} />
     <Hook />
     <Captions />
   </AbsoluteFill>
