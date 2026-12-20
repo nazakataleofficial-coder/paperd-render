@@ -1,0 +1,81 @@
+name: render-christmas
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "Frame range"
+        default: "0-299"
+      label:
+        description: "Output label"
+        default: "test"
+permissions:
+  contents: write
+concurrency:
+  group: render-christmas
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: render/christmas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install ffmpeg and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core > /dev/null
+      - name: Install deps
+        run: npm install --no-audit --no-fund
+      - name: Fetch sky and texture assets
+        run: node scripts/fetch_assets.mjs
+      - name: Decode audio
+        run: base64 -d audio/mix.mp3.b64 > audio/mix.mp3 && ls -lh audio/mix.mp3
+      - name: Render
+        id: render
+        run: |
+          FRAMES="${{ github.event.inputs.frames || '0-299' }}"
+          echo "frames=$FRAMES" >> "$GITHUB_OUTPUT"
+          START=$(date +%s)
+          npx remotion render shorts/christmas/Christmas.tsx ChristmasFilm out/raw.mp4 --frames="$FRAMES" --scale=0.6666666666666666 --gl=swangle --concurrency=4 --crf=16 --image-format=jpeg --jpeg-quality=95 --pixel-format=yuv420p --timeout=300000
+          END=$(date +%s)
+          echo "render_seconds=$((END-START))" >> "$GITHUB_OUTPUT"
+      - name: Mux audio and package result
+        run: |
+          LABEL="${{ github.event.inputs.label || 'test' }}"
+          FRAMES="${{ steps.render.outputs.frames }}"
+          FIRST=${FRAMES%-*}; LAST=${FRAMES#*-}
+          DUR=$(python3 -c "print(($LAST-$FIRST+1)/30)")
+          OFFSET=$(python3 -c "print($FIRST/30)")
+          ffmpeg -y -v error -i out/raw.mp4 -ss "$OFFSET" -i audio/mix.mp3 -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -t "$DUR" -movflags +faststart out/video.mp4
+          mkdir -p "output/$LABEL"
+          rm -f "output/$LABEL"/part-*.b64
+          base64 -w 100 out/video.mp4 | split -b 900000 - "output/$LABEL/part-"
+          for f in output/$LABEL/part-*; do mv "$f" "$f.b64"; done
+          python3 - "$LABEL" "$FRAMES" "${{ steps.render.outputs.render_seconds }}" <<'PY'
+          import json, hashlib, os, sys, glob
+          label, frames, secs = sys.argv[1], sys.argv[2], int(sys.argv[3])
+          data = open("out/video.mp4","rb").read()
+          first, last = [int(x) for x in frames.split("-")]
+          result = {"label": label, "frames": frames, "frame_count": last-first+1, "duration_s": (last-first+1)/30, "render_seconds": secs, "video_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "parts": sorted(os.path.basename(p) for p in glob.glob(f"output/{label}/part-*.b64")), "run_id": os.environ.get("GITHUB_RUN_ID")}
+          json.dump(result, open(f"output/{label}/result.json","w"), indent=2)
+          print(json.dumps(result, indent=2))
+          PY
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-${{ github.event.inputs.label || 'test' }}
+          path: render/christmas/out/video.mp4
+      - name: Commit result back
+        working-directory: .
+        run: |
+          LABEL="${{ github.event.inputs.label || 'test' }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "render/christmas/output/$LABEL"
+          git commit -m "Christmas render $LABEL result [skip ci]"
+          git push
