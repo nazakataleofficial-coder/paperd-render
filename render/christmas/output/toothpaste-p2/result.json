@@ -1,0 +1,28 @@
+{
+  "label": "toothpaste-p2",
+  "frames": "632-1263",
+  "frame_count": 632,
+  "duration_s": 21.066666666666666,
+  "render_seconds": 607,
+  "video_bytes": 10496567,
+  "sha256": "c25414964042d59a36c99dd871f785fc213db31cc71f0202af38a5f22fbcaead",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64"
+  ],
+  "run_id": "50613246095"
+}
