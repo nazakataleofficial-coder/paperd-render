@@ -1,0 +1,31 @@
+{
+  "label": "goldfish-p2",
+  "frames": "617-1233",
+  "frame_count": 617,
+  "duration_s": 20.566666666666666,
+  "render_seconds": 356,
+  "video_bytes": 12523567,
+  "sha256": "890ada945170263cac24673f8adb373910e88b17a7fb08799e749da833af3683",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64"
+  ],
+  "run_id": "50619046833"
+}
