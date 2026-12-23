@@ -5,7 +5,7 @@ import { paintMat, inkMat, INK } from "./paint";
 import type { V3 } from "./skeleton";
 
 export type Hat =
-  | { t: "straw"; color: string; band: string }
+  | { t: "straw"; color: string; band: string; scale?: number }
   | { t: "tricorn"; color: string; trim: string }
   | { t: "hard"; color: string }                       // safety helmet: dome, ridge and a small brim all round
   | { t: "cap"; color: string; visor?: string; band?: string };   // peaked cap (bus driver, cyclist): dome + front visor
@@ -49,7 +49,7 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     g.add(new THREE.Mesh(lathe(STRAW, 56), painted(o.color, light, [0.8, 0.62, 0.5])), new THREE.Mesh(lathe(inflate(STRAW, 0.04), 56), inner));
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.428, 0.445, 0.11, 48, 1, true), painted(o.band, light)); band.position.y = 0.13; g.add(band);
     for (const [yy, rr] of [[0.185, 0.426], [0.075, 0.448]]) { const a = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.012, 6, 56).rotateX(Math.PI / 2), ink); a.position.y = yy; g.add(a); }
-    g.position.y = 0.235; g.rotation.x = -0.13;
+    g.position.y = 0.235; g.rotation.x = -0.13; g.scale.setScalar(o.scale ?? 1);
   } else if (o.t === "hard") {
     g.add(new THREE.Mesh(lathe(HARD, 56), painted(o.color, light, [0.8, 0.66, 0.55])), new THREE.Mesh(lathe(inflate(HARD, 0.04), 56), inner));
     const ridge = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 8, 40, Math.PI).rotateY(Math.PI / 2), painted(o.color, light, [0.8, 0.66, 0.55])); ridge.position.y = 0.02; g.add(ridge);
@@ -58,10 +58,10 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
   } else if (o.t === "cap") {
     g.add(new THREE.Mesh(lathe(CAPD, 56), painted(o.color, light, [0.74, 0.6, 0.66])), new THREE.Mesh(lathe(inflate(CAPD, 0.04), 56), inner));
     if (o.band) { const band = new THREE.Mesh(new THREE.CylinderGeometry(0.425, 0.44, 0.08, 48, 1, true), painted(o.band, light)); band.position.y = 0.04; g.add(band); }
-    const vg = new THREE.CylinderGeometry(0.42, 0.42, 0.03, 32, 1, false, -Math.PI / 2, Math.PI); vg.scale(1, 1, 1.25);
-    const visor = new THREE.Mesh(vg, painted(o.visor ?? "#1d1d26", light, [0.7, 0.6, 0.7])); visor.position.set(0, -0.005, 0.05); visor.rotation.x = 0.12; g.add(visor);
-    const vi = new THREE.Mesh(vg.clone().scale(1.06, 1.6, 1.06), inner); vi.position.copy(visor.position); vi.rotation.x = 0.12; g.add(vi);
-    g.position.y = 0.2; g.rotation.x = -0.1;
+    const vg = new THREE.CylinderGeometry(0.46, 0.46, 0.055, 32, 1, false, -Math.PI / 2, Math.PI); vg.scale(1, 1, 1.5);
+    const visor = new THREE.Mesh(vg, painted(o.visor ?? "#1d1d26", light, [0.7, 0.6, 0.7])); visor.position.set(0, -0.01, 0.16); visor.rotation.x = 0.3; g.add(visor);
+    const vi = new THREE.Mesh(vg.clone().scale(1.05, 1.5, 1.05), inner); vi.position.copy(visor.position); vi.rotation.x = 0.3; g.add(vi);
+    g.position.y = 0.17; g.rotation.x = -0.1; g.scale.setScalar(1.1);
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];

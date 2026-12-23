@@ -59,8 +59,8 @@ export const DIM = {
   headR: 0.5, headH: 0.93,
   thigh: 0.75, shin: 0.75,        // leg 1.30 D (sheet §4: 1.05-1.4)
   upperArm: 0.66, forearm: 0.46,  // arm 1.12 D (sheet §4: 1.1-1.5); short forearm: the arm bends in a J
-  stroke: 0.031,   // stroke radius: thickness 0.062 D (sheet §3: 0.055-0.065)
-  hand: 0.08,      // hand-ball radius: 0.16 D (sheet §5: 0.13-0.2)
+  stroke: 0.105,  // PaperD v3 lock: THICK capsule arms/legs, diameter 0.21 D (thin ink lines rejected)
+  hand: 0.135,     // PaperD v3 lock: big clear fingered hand (see fingerHand in build.ts)
   foot: 0.22,      // hook (sheet §4: 0.15-0.25)
   inkHead: 0.055, inkTorso: 0.045,
   shoulderS: 0.90, shoulderX: 0.19, hipS: 0.07, hipX: 0.10,

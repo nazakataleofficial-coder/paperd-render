@@ -156,15 +156,41 @@ function curveJ(h: THREE.Vector3, c: THREE.Vector3, m: THREE.Vector3): THREE.Vec
 }
 
 /** Curved ink stroke through root → joint → tip (a smooth curve, never a corner), with round ends. */
-function stroke(g: THREE.Group, trash: THREE.BufferGeometry[], pts: THREE.Vector3[], radius: number, mat: THREE.Material) {
+function stroke(g: THREE.Group, trash: THREE.BufferGeometry[], pts: THREE.Vector3[], radius: number, mat: THREE.Material, tipScale = 1) {
   const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
   const geo = new THREE.TubeGeometry(curve, pts.length > 2 ? 28 : 6, radius, 8, false);
   trash.push(geo); g.add(new THREE.Mesh(geo, mat));
   const ball = once("ball", () => new THREE.SphereGeometry(1, 12, 8));
-  for (const p of [pts[0], pts[pts.length - 1]]) { const m = new THREE.Mesh(ball, mat); m.position.copy(p); m.scale.setScalar(radius); g.add(m); }
+  for (const [i, p] of [pts[0], pts[pts.length - 1]].entries()) { const m = new THREE.Mesh(ball, mat); m.position.copy(p); m.scale.setScalar(radius * (i ? tipScale : 1)); g.add(m); }
 }
 
 void sphere;
+
+/** Big clear hand (PaperD lock v3): skin palm with four separated fingers + thumb, ink outline.
+ *  Fingers fan along the forearm direction but stay compact, so a nose-pinch hand reads as fingers, not a black ball. */
+function fingerHand(g: THREE.Group, pos: THREE.Vector3, elbow: THREE.Vector3, toCam: THREE.Vector3, scale: number, side: number, skinMat: THREE.Material, inkInner: THREE.Material) {
+  const dir = pos.clone().sub(elbow); dir.addScaledVector(toCam, -dir.dot(toCam));
+  if (dir.lengthSq() < 1e-6) dir.set(0, 1, 0); dir.normalize();
+  const perp = new THREE.Vector3().crossVectors(dir, toCam).normalize();
+  const ballFine = once("ballF", () => new THREE.SphereGeometry(1, 24, 16));
+  const fingerGeo = once("finger", () => new THREE.CapsuleGeometry(0.036, 0.062, 4, 12));
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(perp, dir, toCam.clone().normalize()));
+  const palmC = pos.clone().addScaledVector(dir, 0.015 * scale).addScaledVector(toCam, 0.015);
+  const palm = new THREE.Mesh(ballFine, skinMat); palm.position.copy(palmC);
+  palm.scale.set(0.125 * scale, 0.14 * scale, 0.07 * scale); palm.quaternion.copy(q); g.add(palm);
+  const shell = new THREE.Mesh(ballFine, inkInner); shell.position.copy(palmC);
+  shell.scale.set(0.125 * scale + 0.024, 0.14 * scale + 0.024, 0.07 * scale + 0.024); shell.quaternion.copy(q); g.add(shell);
+  const finger = (off: number, spread: number, len: number, along: number) => {
+    const fd = dir.clone().multiplyScalar(Math.cos(spread)).addScaledVector(perp, Math.sin(spread)).normalize();
+    const c = pos.clone().addScaledVector(dir, along * scale).addScaledVector(perp, off * scale).addScaledVector(fd, 0.055 * scale).addScaledVector(toCam, 0.085);
+    const fq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fd);
+    const f = new THREE.Mesh(fingerGeo, skinMat); f.position.copy(c); f.quaternion.copy(fq); f.scale.set(scale, scale * len, scale); g.add(f);
+    const fh = new THREE.Mesh(fingerGeo, inkInner); fh.position.copy(c); fh.quaternion.copy(fq); fh.scale.set(scale * 1.62, scale * len * 1.18, scale * 1.62); g.add(fh);
+  };
+  finger(-0.088, -0.42, 0.88, 0.105); finger(-0.031, -0.14, 1.08, 0.12);
+  finger(0.031, 0.14, 1.02, 0.12); finger(0.088, 0.42, 0.82, 0.105);
+  finger(side * 0.115, side * 1.05, 0.8, 0.01);   // thumb out to the side
+}
 export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group {
   const M = DIM, g = new THREE.Group(), trash: (THREE.BufferGeometry | THREE.Texture | THREE.Material)[] = [];
   const cam = new THREE.Vector3(...env.cam);
@@ -175,7 +201,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
 
   // --- torso: bean with the shirt around it ---
   const clothesMat = sty.clothes
-    ? once(`clothes3|${JSON.stringify(sty.clothes)}|${kl}`, () => paintMat({ map: clothesTex(sty.clothes!, M.spineLen), shade: [0.64, 0.56, 0.76], bright: 0.06, rim: 0.14, paint: 0.6, light: env.light }))
+    ? once(`clothes3|${JSON.stringify(sty.clothes)}|${kl}`, () => paintMat({ map: clothesTex(sty.clothes!, M.spineLen), shade: [0.95, 0.94, 0.97], bright: 0.12, rim: 0.14, paint: 0.6, light: env.light }))
     : once(`clothes|${sty.stripeA}|${sty.stripeB}|${sty.button}|${kl}`, () => paintMat({ map: stripesTex(sty.stripeA, sty.stripeB, M.spineLen, sty.button), shade: [0.84, 0.78, 0.88], bright: 0.04, rim: 0.1, paint: 0.5, light: env.light }));
   const gT = beanGeo(jt, 0, sty.width ?? 1, toCam0, seed), gTh = beanGeo(jt, M.inkTorso, sty.width ?? 1, toCam0, seed); trash.push(gT, gTh);
   g.add(new THREE.Mesh(gT, clothesMat), new THREE.Mesh(gTh, inkInner));
@@ -185,8 +211,8 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // rubber arm: a slightly thicker stroke from the shoulder through the given points; the ball hand goes on the last one
   const rR = pose.rubber?.R?.length ? [jt.shoulderR, ...pose.rubber.R.map((q) => new THREE.Vector3(...q))] : null, rL = pose.rubber?.L?.length ? [jt.shoulderL, ...pose.rubber.L.map((q) => new THREE.Vector3(...q))] : null;
   if (rR) jt.handR = rR[rR.length - 1].clone(); if (rL) jt.handL = rL[rL.length - 1].clone();
-  stroke(gt, bg, rR ?? curveJ(jt.shoulderR, jt.elbowR, jt.handR), rR ? M.stroke * (pose.rubber?.r ?? 1.12) : M.stroke, ink);
-  stroke(gt, bg, rL ?? curveJ(jt.shoulderL, jt.elbowL, jt.handL), rL ? M.stroke * (pose.rubber?.r ?? 1.12) : M.stroke, ink);
+  stroke(gt, bg, rR ?? curveJ(jt.shoulderR, jt.elbowR, jt.handR), rR ? M.stroke * (pose.rubber?.r ?? 1.12) : M.stroke, ink, 0.55);
+  stroke(gt, bg, rL ?? curveJ(jt.shoulderL, jt.elbowL, jt.handL), rL ? M.stroke * (pose.rubber?.r ?? 1.12) : M.stroke, ink, 0.55);
   // hangings: 3D objects attached to the torso (they turn with it)
   for (const c of sty.hangings ?? []) {
     const { base, dir } = hangingAxis(jt, c, sty.width ?? 1), o = sword(c.sheath, c.grip, env.light);
@@ -197,7 +223,9 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   stroke(gt, bg, [jt.ankleR, jt.toeR], M.stroke * 1.1, ink);
   stroke(gt, bg, [jt.ankleL, jt.toeL], M.stroke * 1.1, ink);
   const ball = once("ball", () => new THREE.SphereGeometry(1, 12, 8)), ballFine = once("ballF", () => new THREE.SphereGeometry(1, 24, 16));
-  for (const p of sty.hook ? [jt.handR] : [jt.handR, jt.handL]) { const m = new THREE.Mesh(ballFine, handMat); m.position.copy(p); m.scale.setScalar(M.hand * ((p === jt.handR && rR) || (p === jt.handL && rL) ? pose.rubber?.fist ?? 1 : 1)); g.add(m); }   // bigger rubber fist if asked for
+  const handSkinMat = once(`handSkin|${sty.skin}|${kl}`, () => paintMat({ color: sty.skin, shade: [0.88, 0.72, 0.62], bright: 0.08, rim: 0.08, paint: 0.4, light: env.light }));
+  fingerHand(g, jt.handR, jt.elbowR, toCam0, rR ? pose.rubber?.fist ?? 1 : 1, 1, handSkinMat, inkInner);
+  if (!sty.hook) fingerHand(g, jt.handL, jt.elbowL, toCam0, rL ? pose.rubber?.fist ?? 1 : 1, -1, handSkinMat, inkInner);
   if (sty.hook) {   // hook: comes out of the forearm and its curve lies flat to the camera
     const o = hook(env.light, sty.hook.color), ey = jt.handL.clone().sub(jt.elbowL).normalize(), ez = toCam0.clone().addScaledVector(ey, -toCam0.dot(ey)).normalize(), ex = new THREE.Vector3().crossVectors(ey, ez);
     o.position.copy(jt.handL); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, ey, ez)); o.rotateY(pose.hook ?? 0); g.add(o);
