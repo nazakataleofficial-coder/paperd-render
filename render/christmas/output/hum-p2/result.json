@@ -1,0 +1,30 @@
+{
+  "label": "hum-p2",
+  "frames": "643-1285",
+  "frame_count": 643,
+  "duration_s": 21.433333333333334,
+  "render_seconds": 844,
+  "video_bytes": 11473827,
+  "sha256": "951deeececcefc37b9a5024c8360bcca051067c96bb5249a1cd0c541f2e4af12",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "51270863260"
+}
