@@ -191,7 +191,7 @@ export function blobTex(): THREE.Texture {
 }
 
 /** Face mark: at most one per character (sheet §12). side: +1 = the character's left eye (right of the image). */
-export type Mark = { t: "scar" | "slash" | "patch" | "noEye" | "slashV"; side: 1 | -1 } | { t: "mustache" } | { t: "stitched" };   // slashV: vertical scar over the eye (opens with face.markEye); stitched: horizontal stitched scar under the eyes
+export type Mark = { t: "scar" | "slash" | "patch" | "noEye" | "slashV"; side: 1 | -1 } | { t: "mustache" } | { t: "stitched" } | { t: "freckles" };   // slashV: vertical scar over the eye (opens with face.markEye); stitched: horizontal stitched scar under the eyes
 type Ctx = CanvasRenderingContext2D;
 /** Brush stroke with pressure: thick in the middle and thin at the ends (sheet §3: only the face features taper). */
 function penStroke(x: Ctx, ax: number, ay: number, cx: number, cy: number, bx: number, by: number, w: number) {
@@ -234,7 +234,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   for (const side of [-1, 1]) { x.save(); x.globalAlpha = 0.34; x.fillStyle = "#f49a7a";
     x.beginPath(); x.ellipse(dx + side * 0.27 * comp, ey + 0.13, 0.085 * comp, 0.05, side * -0.25, 0, Math.PI * 2); x.fill(); x.restore(); }
   for (const side of [-1, 1]) {
-    const ex = dx + (side * sep) / 2, m = mark && mark.t !== "mustache" && mark.t !== "stitched" && mark.side === side ? mark.t : null;
+    const ex = dx + (side * sep) / 2, m = mark && mark.t !== "mustache" && mark.t !== "stitched" && mark.t !== "freckles" && mark.side === side ? mark.t : null;
     if (m === "noEye") continue;
     x.save(); x.translate(ex, ey); x.scale(comp, 1);
     if (m === "patch") { x.beginPath(); x.ellipse(0, 0.005, 0.1, 0.09, 0, 0, Math.PI * 2); x.fill(); x.restore(); continue; }
@@ -317,6 +317,9 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     x.strokeStyle = "rgba(255,255,255,0.2)"; x.lineWidth = 0.011; x.beginPath(); x.moveTo(-0.075, -0.035); x.quadraticCurveTo(-0.02, -0.062, 0.05, -0.05); x.stroke();
     x.restore();
   }
+  if (mark && mark.t === "freckles") { x.save(); x.fillStyle = "rgba(160,82,45,0.75)";
+    for (const sg of [-1,1]) for (let i=0;i<9;i++){ const fx=dx+sg*(0.10+0.035*(i%3))*comp, fy=ey+0.075+0.028*Math.floor(i/3); x.beginPath(); x.arc(fx,fy,0.0085,0,7); x.fill(); }
+    x.fillStyle="rgba(244,114,182,0.35)"; for (const sg of [-1,1]){ x.beginPath(); x.ellipse(dx+sg*0.24*comp,ey+0.11,0.075*comp,0.04,0,0,7); x.fill(); } x.restore(); }
   // mouth: slides 1.43 times as far as the eyes
   const w0: Record<string, number> = { smirk: 0.085, line: 0.12, wavy: 0.23, teeth: 0.29, o: 0.085, laugh: 0.28, smile: 0.24, talk: 1 };
   const w = w0[face.mouth] * (face.mouthScale ?? 1), open = face.mouthOpen ?? 1;
