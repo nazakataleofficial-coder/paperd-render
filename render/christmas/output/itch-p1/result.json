@@ -1,0 +1,30 @@
+{
+  "label": "itch-p1",
+  "frames": "0-681",
+  "frame_count": 682,
+  "duration_s": 22.733333333333334,
+  "render_seconds": 1237,
+  "video_bytes": 11964779,
+  "sha256": "9380557219f58a4c846b0becb59e23794baa3f8c22d0896aa3b84d05cfa29da5",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "51243417126"
+}
