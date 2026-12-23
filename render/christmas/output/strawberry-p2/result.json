@@ -1,0 +1,31 @@
+{
+  "label": "strawberry-p2",
+  "frames": "562-1122",
+  "frame_count": 561,
+  "duration_s": 18.7,
+  "render_seconds": 960,
+  "video_bytes": 12450943,
+  "sha256": "2f0dd56a3aceb25d0f09a942f307f536ce7f503e3dd829500d527fafb2ee2718",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64"
+  ],
+  "run_id": "51287327182"
+}
