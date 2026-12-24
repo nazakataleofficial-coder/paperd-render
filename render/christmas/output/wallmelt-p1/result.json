@@ -1,0 +1,30 @@
+{
+  "label": "wallmelt-p1",
+  "frames": "0-607",
+  "frame_count": 608,
+  "duration_s": 20.266666666666666,
+  "render_seconds": 1076,
+  "video_bytes": 11805045,
+  "sha256": "a98d61b7689f23e7c8e4aec21a955032561105ef672984f7bf1be6279c18a384",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "51627884537"
+}
