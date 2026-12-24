@@ -52,7 +52,7 @@ export type Lights = { light: Light; sky: SkyBlend | null; /** sun halo (follows
 
 export const mountLights = (scene: THREE.Scene, gl: THREE.WebGLRenderer): Lights => {
   const P = palette("#efe2c4", "#1fb3bd", "#ffb050"), A0 = PRESETS.afternoon;
-  const light = mountLight(scene, gl, P, { ...A0.light, map: 512, skyCol: A0.skyCol, groundCol: A0.groundCol });
+  const light = mountLight(scene, gl, P, { ...A0.light, map: 2048, skyCol: A0.skyCol, groundCol: A0.groundCol });
   scene.fog = new THREE.Fog(new THREE.Color(A0.fogColor), A0.fog[0], A0.fog[1]);
   let urlOf: (h: Hour) => string = () => "";
   const PP = palette("#efe2c4", "#1fb3bd", "#ffb050"); PP.skyTop = new THREE.Color(A0.painted.top); PP.horizon = new THREE.Color(A0.painted.hor);
