@@ -8,7 +8,8 @@ export type Hat =
   | { t: "straw"; color: string; band: string; scale?: number }
   | { t: "tricorn"; color: string; trim: string }
   | { t: "hard"; color: string }                       // safety helmet: dome, ridge and a small brim all round
-  | { t: "cap"; color: string; visor?: string; band?: string };   // peaked cap (bus driver, cyclist): dome + front visor
+  | { t: "cap"; color: string; visor?: string; band?: string }   // peaked cap (bus driver, cyclist): dome + front visor
+  | { t: "phones"; color: string; pad?: string };   // headphones: band over the crown + two ear cups (McGurk lock)
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
 
@@ -62,6 +63,22 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     const visor = new THREE.Mesh(vg, painted(o.visor ?? "#1d1d26", light, [0.7, 0.6, 0.7])); visor.position.set(0, -0.01, 0.16); visor.rotation.x = 0.3; g.add(visor);
     const vi = new THREE.Mesh(vg.clone().scale(1.05, 1.5, 1.05), inner); vi.position.copy(visor.position); vi.rotation.x = 0.3; g.add(vi);
     g.position.y = 0.17; g.rotation.x = -0.1; g.scale.setScalar(1.1);
+  } else if (o.t === "phones") {
+    // headphones: dark band over the crown, round cups on both ears (variants picture)
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.545, 0.052, 12, 48, Math.PI), painted(o.color, light, [0.62, 0.62, 0.78]));
+    band.position.set(0, 0.02, -0.01); g.add(band);
+    const bandInk = new THREE.Mesh(new THREE.TorusGeometry(0.545, 0.07, 12, 48, Math.PI), inner);
+    bandInk.position.set(0, 0.02, -0.025); g.add(bandInk);
+    for (const sd of [-1, 1]) {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.15, 28), painted(o.color, light, [0.62, 0.62, 0.78]));
+      cup.rotation.z = Math.PI / 2; cup.position.set(sd * 0.53, -0.03, 0); g.add(cup);
+      const cupInk = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.13, 28), inner);
+      cupInk.rotation.z = Math.PI / 2; cupInk.position.set(sd * 0.525, -0.03, -0.012); g.add(cupInk);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.17, 24), painted(o.pad ?? "#7c3aed", light, [0.7, 0.62, 0.8]));
+      pad.rotation.z = Math.PI / 2; pad.position.set(sd * 0.545, -0.03, 0); g.add(pad);
+      const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.09), painted(o.color, light));
+      yoke.position.set(sd * 0.545, 0.16, -0.01); g.add(yoke);
+    }
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];
