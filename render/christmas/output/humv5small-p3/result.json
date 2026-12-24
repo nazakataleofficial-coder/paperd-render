@@ -1,0 +1,26 @@
+{
+  "label": "humv5small-p3",
+  "frames": "1286-1928",
+  "frame_count": 643,
+  "duration_s": 21.433333333333334,
+  "render_seconds": 600,
+  "video_bytes": 9109810,
+  "sha256": "16a1af2ed911bc7dc03ca0f3ca331bfd9196889cf50f26771ccdd224c3d19311",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64"
+  ],
+  "run_id": "51505105453"
+}
