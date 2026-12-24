@@ -500,7 +500,7 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
       const c = chips[key]; c.visible = on;
       if (on) c.scale.setScalar(0.84 + ramp(F, popFrom, popFrom + 11) * 0.16 + Math.sin(t * 3) * 0.012);
     };
-    show("hook", sc === 0, wf("pinch", 0));
+    show("hook", sc === 0 && F >= 150, 150); // pehle 5s sirf bara Hook overlay, chip overlap nahi
     show("stops", sc === 1, wf("stops"));
     show("notlips", sc === 2, wf("not"));
     show("folds", sc === 3, wf("vocal", 0));
