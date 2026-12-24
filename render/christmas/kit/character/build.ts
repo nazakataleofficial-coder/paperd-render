@@ -166,26 +166,29 @@ function stroke(g: THREE.Group, trash: THREE.BufferGeometry[], pts: THREE.Vector
 
 void sphere;
 
-/** Big clear hand (PaperD lock v3): skin palm with four separated fingers + thumb, ink outline.
- *  Fingers fan along the forearm direction but stay compact, so a nose-pinch hand reads as fingers, not a black ball. */
-function fingerHand(g: THREE.Group, pos: THREE.Vector3, elbow: THREE.Vector3, toCam: THREE.Vector3, scale: number, side: number, skinMat: THREE.Material, inkInner: THREE.Material) {
+/** Small proportional hand (Ali 24 Dec 2026: big hands rejected — "hath itny bry q",
+ *  then "Haath aur chhote karo" on the 0.62× frame):
+ *  skin palm with four separated fingers + thumb, ink outline, at 0.48× the old size so it
+ *  matches the thin stick arms and the face; a nose-pinch hand sits on the nose, never covers the face. */
+function fingerHand(g: THREE.Group, pos: THREE.Vector3, elbow: THREE.Vector3, toCam: THREE.Vector3, scaleIn: number, side: number, skinMat: THREE.Material, inkInner: THREE.Material) {
+  const scale = scaleIn * 0.48;
   const dir = pos.clone().sub(elbow); dir.addScaledVector(toCam, -dir.dot(toCam));
   if (dir.lengthSq() < 1e-6) dir.set(0, 1, 0); dir.normalize();
   const perp = new THREE.Vector3().crossVectors(dir, toCam).normalize();
   const ballFine = once("ballF", () => new THREE.SphereGeometry(1, 24, 16));
   const fingerGeo = once("finger", () => new THREE.CapsuleGeometry(0.036, 0.062, 4, 12));
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(perp, dir, toCam.clone().normalize()));
-  const palmC = pos.clone().addScaledVector(dir, 0.015 * scale).addScaledVector(toCam, 0.015);
+  const palmC = pos.clone().addScaledVector(dir, 0.015 * scale).addScaledVector(toCam, 0.01);
   const palm = new THREE.Mesh(ballFine, skinMat); palm.position.copy(palmC);
   palm.scale.set(0.125 * scale, 0.14 * scale, 0.07 * scale); palm.quaternion.copy(q); g.add(palm);
   const shell = new THREE.Mesh(ballFine, inkInner); shell.position.copy(palmC);
-  shell.scale.set(0.125 * scale + 0.024, 0.14 * scale + 0.024, 0.07 * scale + 0.024); shell.quaternion.copy(q); g.add(shell);
+  shell.scale.set(0.125 * scale + 0.010, 0.14 * scale + 0.010, 0.07 * scale + 0.010); shell.quaternion.copy(q); g.add(shell);
   const finger = (off: number, spread: number, len: number, along: number) => {
     const fd = dir.clone().multiplyScalar(Math.cos(spread)).addScaledVector(perp, Math.sin(spread)).normalize();
-    const c = pos.clone().addScaledVector(dir, along * scale).addScaledVector(perp, off * scale).addScaledVector(fd, 0.055 * scale).addScaledVector(toCam, 0.085);
+    const c = pos.clone().addScaledVector(dir, along * scale).addScaledVector(perp, off * scale).addScaledVector(fd, 0.055 * scale).addScaledVector(toCam, 0.05);
     const fq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fd);
     const f = new THREE.Mesh(fingerGeo, skinMat); f.position.copy(c); f.quaternion.copy(fq); f.scale.set(scale, scale * len, scale); g.add(f);
-    const fh = new THREE.Mesh(fingerGeo, inkInner); fh.position.copy(c); fh.quaternion.copy(fq); fh.scale.set(scale * 1.62, scale * len * 1.18, scale * 1.62); g.add(fh);
+    const fh = new THREE.Mesh(fingerGeo, inkInner); fh.position.copy(c); fh.quaternion.copy(fq); fh.scale.set(scale * 1.5, scale * len * 1.14, scale * 1.5); g.add(fh);
   };
   finger(-0.088, -0.42, 0.88, 0.105); finger(-0.031, -0.14, 1.08, 0.12);
   finger(0.031, 0.14, 1.02, 0.12); finger(0.088, 0.42, 0.82, 0.105);
