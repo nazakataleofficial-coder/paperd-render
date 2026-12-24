@@ -1,0 +1,30 @@
+{
+  "label": "mcgurk-p1",
+  "frames": "0-583",
+  "frame_count": 584,
+  "duration_s": 19.466666666666665,
+  "render_seconds": 757,
+  "video_bytes": 11464070,
+  "sha256": "ce36356a840ccab95b4e8a2475ef29df79f936bc8143b66f80b156d6cdb93567",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "51640216926"
+}
