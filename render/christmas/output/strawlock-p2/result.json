@@ -1,0 +1,31 @@
+{
+  "label": "strawlock-p2",
+  "frames": "562-1122",
+  "frame_count": 561,
+  "duration_s": 18.7,
+  "render_seconds": 970,
+  "video_bytes": 12247862,
+  "sha256": "c7a8f1c4943de53fbdcd96fa9e78803031d256a5895ec1ce9ab82c7be25da674",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64"
+  ],
+  "run_id": "51513676681"
+}
