@@ -1,0 +1,30 @@
+{
+  "label": "afterimagefix-p3",
+  "frames": "1246-1867",
+  "frame_count": 622,
+  "duration_s": 20.733333333333334,
+  "render_seconds": 978,
+  "video_bytes": 11572974,
+  "sha256": "ff8d98df3ff99cf7a2fd7102173a910374e3dae1bb64ff4fde4495af0500763c",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "51747927836"
+}
