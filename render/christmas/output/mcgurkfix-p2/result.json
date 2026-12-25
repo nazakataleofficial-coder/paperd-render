@@ -1,0 +1,29 @@
+{
+  "label": "mcgurkfix-p2",
+  "frames": "584-1167",
+  "frame_count": 584,
+  "duration_s": 19.466666666666665,
+  "render_seconds": 888,
+  "video_bytes": 11294582,
+  "sha256": "421c1879fd37072d2c2f51cf8cba9577fe70295dcf8025ff8cb70656b6843fa0",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64"
+  ],
+  "run_id": "51733859147"
+}
