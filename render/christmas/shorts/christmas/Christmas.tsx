@@ -642,6 +642,6 @@ export const Film: React.FC = () => (
 );
 
 const Root: React.FC = () => (
-  <Composition id="WallMeltFilm" component={Film} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
+  <Composition id="ChristmasFilm" component={Film} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} />
 );
 registerRoot(Root);
