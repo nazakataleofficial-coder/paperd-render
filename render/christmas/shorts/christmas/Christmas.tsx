@@ -1,11 +1,8 @@
-// PaperD Films · "Your Eyes Can Change What You Hear"
-// Fact lock: McGurk effect — the brain mixes the heard sound with lip
-// movement, so audio "ba" + lips shaping "ga" is heard as "da"
-// (J Neurosci 2018 38:1835; Front Hum Neurosci 2021 15:616049). Caveat in
-// script, said plainly: "Your ears are not broken at all. Your brain is
-// simply using your eyes too." Painted room, Style-8 captions, hook first
-// 5s, loop ending. Camera keeps moving on the subject the whole time
-// (Ali 24 Dec 09:56 PKT). Local only.
+// PaperD Films · "Stare at This, Then Look at a Wall"
+// Fact lock: cone cells adapt; afterimage = opposite hue on white (OpenStax
+// Psychology 5.3; PMC3501690). Caveat in script: tired red signal stays weak,
+// brain reads leftover blue+green as cyan — no magic-paint claim.
+// Painted lab, Style-8 captions, hook first 5s, loop ending. Local only.
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, registerRoot, Composition, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
@@ -32,25 +29,26 @@ const seqF = (seq: string) => {
   return 0;
 };
 const wf = (word: string, k = 0) => WORDS.filter((w) => norm(w.t) === norm(word))[k]?.f0 ?? 0;
-const STARTS = ["Is he", "With your", "Now open", "His lips", "So why", "That strange",
-  "Your brain never", "When your", "The sound", "Your ears", "Try it"].map(seqF);
+const STARTS = ["What color", "Keep your", "Five more", "Now look", "See that", "That ghost",
+  "Inside each", "Staring at red", "Then white", "So your", "Try it"].map(seqF);
 export const BOUNDS = [0, ...STARTS.slice(1).map((f) => Math.max(1, f - 5)), FRAMES];
 const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < 11; i++) if (F >= BOUNDS[i]) sc = i; return sc; };
 const sceneQ = (F: number) => { const sc = sceneOf(F); return clamp((F - BOUNDS[sc]) / Math.max(1, BOUNDS[sc + 1] - BOUNDS[sc])); };
 
-// McGurk lock (Ali 24 Dec 2026 pass variants picture): gol face + wahi torso,
-// sirf baal/dressing topic wali — bhoore baal, neeli jacket with pocket, headphones.
+// Afterimage lock (Ali 24 Dec 2026 pass variants picture): gol face + wahi torso,
+// sirf baal/dressing topic wali — bandhe kaale baal, safed lab coat, teal tie.
 const heroStyle: Style3 = {
-  stripeA: "#2563eb", stripeB: "#dbeafe", bandana: "#1e3a8a", dots: "#eff6ff",
+  stripeA: "#0f766e", stripeB: "#14b8a6", bandana: "#1e3a5f", dots: "#fff7ed",
   skin: "#FFD9B3", skinShade: [0.94, 0.74, 0.58], width: 1.32, size: 1.06,
   mark: { t: "freckles" },
-  hat: { t: "phones", color: "#312e81", pad: "#7c3aed" },
-  hair: { color: "#4a2c14", theta: 0.62, amp: 0.1, spikes: 7, tufts: 5, vol: 0.03 },
+  hat: null,
+  hair: { color: "#232733", theta: 0.74, amp: 0.0, spikes: 1, tufts: 0, vol: 0.015 },
+  ponytail: { color: "#232733", band: "#0f766e", az: -1.95, length: 0.42 },
   clothes: [
-    { t: "plain", color: "#2563eb" },
-    { t: "panel", s0: 0.1, s1: 0.46, a: 0.3, color: "#3b82f6" },
-    { t: "band", s0: 0.02, s1: 0.1, color: "#1d4ed8" },
-    { t: "band", s0: 1.04, s1: 1.18, color: "#1e40af" },
+    { t: "plain", color: "#fbfcfe" },
+    { t: "panel", s0: 0.04, s1: 1.16, a: 0.17, color: "#0f766e" },
+    { t: "buttons", ang: 0.34, s0: 0.3, s1: 0.95, n: 3, r: 0.045, color: "#1f2937" },
+    { t: "band", s0: 0.02, s1: 0.1, color: "#dbe7f3" },
   ],
 };
 
@@ -62,14 +60,14 @@ function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) 
 }
 const wallTex = tex(1024, 1024, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 1024);
-  gr.addColorStop(0, "#06202b"); gr.addColorStop(0.55, "#0b3a4a"); gr.addColorStop(1, "#0f4c5c"); // deep teal sound-studio wall (Ali 24 Dec: bg per video, not purple)
+  gr.addColorStop(0, "#123a4d"); gr.addColorStop(0.6, "#14532d"); gr.addColorStop(1, "#134e4a");
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 110; i++) {
-    g.fillStyle = `rgba(165,243,252,${0.1 + (i % 4) * 0.07})`;
+  for (let i = 0; i < 90; i++) {
+    g.fillStyle = `rgba(153,246,228,${0.1 + (i % 4) * 0.07})`;
     g.beginPath(); g.arc((i * 173) % 1024, (i * 271) % 1024, 2 + (i % 3) * 1.6, 0, 7); g.fill();
   }
-  for (let i = 0; i < 30; i++) {
-    g.fillStyle = "rgba(34,211,238,0.09)";
+  for (let i = 0; i < 36; i++) {
+    g.fillStyle = "rgba(45,212,191,0.08)";
     g.beginPath(); g.ellipse((i * 211) % 1024, (i * 307) % 1024, 70 + (i % 5) * 24, 30 + (i % 4) * 10, i, 0, 7); g.fill();
   }
 });
@@ -109,81 +107,77 @@ function chip(lines: string[], w: number, accent?: string) {
   return m;
 }
 
-/* ---------- hero props: speaker lips panel, brain, eye+ear blend ---------- */
-function buildLipsPanel() {
-  // the speaker: big round face in a frame, oversized lips are the subject
+/* ---------- hero props: red stare circle, white wall, cyan ghost, eye+cones, brain ---------- */
+function buildRedCircle() {
   const g = new THREE.Group(); const B = new Builder();
-  B.box(2.3, 2.7, 0.14, M("#172554", 0.7), 0, 0, -0.06, 0.05);
-  B.box(2.44, 0.16, 0.2, M("#2563eb", 0.7), 0, 1.38, 0, 0.03);
-  B.box(2.44, 0.16, 0.2, M("#2563eb", 0.7), 0, -1.38, 0, 0.03);
-  B.box(0.16, 2.7, 0.2, M("#1e40af", 0.7), -1.2, 0, 0, 0.03);
-  B.box(0.16, 2.7, 0.2, M("#1e40af", 0.7), 1.2, 0, 0, 0.03);
+  B.cyl(0.98, 0.16, EM("#b91c1c", 0.28), 0, 0, 0, [Math.PI / 2, 0, 0], 48);
+  B.cyl(0.8, 0.18, EM("#dc2626", 0.32), 0, 0, 0.01, [Math.PI / 2, 0, 0], 48);
+  B.ball(0.13, M("#f87171", 0.6), -0.42, 0.45, 0.1, [1.2, 0.55, 0.35]);
   g.add(B.done());
-  const face = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.16, 40), MB("#FFD9B3")); face.userData.noInk = true;
-  face.rotation.x = Math.PI / 2; face.position.set(0, 0.18, 0.06); g.add(face);
-  // speaker hair: brown cap arc on top of the round face
-  const hair = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.17, 12, 40, Math.PI), M("#4a2c14", 0.85));
-  hair.position.set(0, 0.24, 0.1); hair.scale.set(1, 0.92, 0.6); g.add(hair);
-  const eyes: THREE.Group[] = [];
-  for (const sd of [-1, 1]) {
-    const e = new THREE.Group();
-    const white = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 14), MB("#ffffff"));
-    white.scale.set(0.85, 1.1, 0.45); white.userData.noInk = true; e.add(white);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 10), MB("#1e1b4b"));
-    pupil.position.set(-0.03, 0.01, 0.055); pupil.scale.set(0.85, 1.1, 0.5); pupil.userData.noInk = true; e.add(pupil);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.055, 0.05), M("#4a2c14", 0.8));
-    brow.position.set(0, 0.18, 0.04); brow.rotation.z = sd * -0.12; e.add(brow);
-    e.position.set(sd * 0.34, 0.52, 0.16); g.add(e); eyes.push(e);
-    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), MB("#f9a8d4", 0.75));
-    cheek.scale.set(1.2, 0.7, 0.3); cheek.position.set(sd * 0.55, 0.08, 0.15); cheek.userData.noInk = true; g.add(cheek);
-  }
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), M("#f2b98a", 0.8));
-  nose.scale.set(0.8, 1.15, 0.6); nose.position.set(0, 0.22, 0.17); g.add(nose);
-  // oversized lips: upper + lower + dark mouth opening (shape = ba / ga / da)
-  const lips = new THREE.Group(); lips.position.set(0, -0.34, 0.16); g.add(lips);
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), MB("#450a0a"));
-  mouth.scale.set(1.05, 0.5, 0.35); mouth.position.z = 0.01; mouth.userData.noInk = true; lips.add(mouth);
-  const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 12), M("#f472b6", 0.7));
-  tongue.scale.set(1.1, 0.45, 0.4); tongue.position.set(0, -0.1, 0.05); lips.add(tongue);
-  const upper = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 16), M("#e11d48", 0.65));
-  upper.scale.set(1.25, 0.42, 0.5); upper.position.set(0, 0.14, 0.06); lips.add(upper);
-  const lower = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 16), M("#fb7185", 0.65));
-  lower.scale.set(1.2, 0.48, 0.5); lower.position.set(0, -0.16, 0.06); lips.add(lower);
-  // sound waves leaving the mouth, both sides
-  const waves: THREE.Mesh[] = [];
-  for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) {
-    const w = new THREE.Mesh(new THREE.TorusGeometry(0.24 + i * 0.17, 0.035, 8, 32, Math.PI * 0.9),
-      EM(i % 2 ? "#67e8f9" : "#fde047", 1.2));
-    w.position.set(sd * 0.52, -0.34, 0.14);
-    w.rotation.z = sd > 0 ? -Math.PI * 0.45 : Math.PI * 0.55;
-    w.userData.noInk = true; w.userData.sd = sd; w.userData.i = i; g.add(w); waves.push(w);
-  }
-  // green "all fine" check badge (caveat scene)
-  const badge = new THREE.Group();
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 32), EM("#22c55e", 0.7));
-  disc.rotation.x = Math.PI / 2; badge.add(disc);
-  const tickA = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.06), MB("#ffffff"));
-  tickA.position.set(-0.11, -0.05, 0.06); tickA.rotation.z = 0.7; tickA.userData.noInk = true; badge.add(tickA);
-  const tickB = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.48, 0.06), MB("#ffffff"));
-  tickB.position.set(0.1, 0.03, 0.06); tickB.rotation.z = -0.55; tickB.userData.noInk = true; badge.add(tickB);
-  badge.position.set(0.95, 1.15, 0.2); g.add(badge);
-  g.userData = { lips, upper, lower, mouth, tongue, waves, badge, eyes };
+  const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.2, 24), MB("#111827"));
+  dot.rotation.x = Math.PI / 2; dot.position.z = 0.03; dot.userData.noInk = true; g.add(dot);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.045, 10, 64), M("#7f1d1d", 0.6));
+  ring.position.z = 0.08; g.add(ring);
   return g;
 }
-function setLips(panel: THREE.Group, shape: number, t: number) {
-  // shape 0 = ba (lips meet), 1 = ga (open round), 0.55 = da (in between)
-  const u = panel.userData, talkCycle = 0.5 + 0.5 * Math.sin(t * 7.5);
-  const open = 0.12 + shape * 0.75 * (0.55 + 0.45 * talkCycle);
-  u.upper.position.y = 0.05 + open * 0.17;
-  u.lower.position.y = -0.07 - open * 0.2;
-  u.mouth.scale.set(1.05 - shape * 0.18, 0.14 + open * 0.62, 0.35);
-  u.tongue.position.y = -0.04 - open * 0.13;
-  u.lips.scale.setScalar(1 + Math.sin(t * 7.5) * 0.02);
-  (u.waves as THREE.Mesh[]).forEach((w) => {
-    const p = (t * 0.9 + (w.userData.i as number) * 0.33) % 1;
-    w.scale.setScalar(0.8 + p * 0.55);
-    (w.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.5 - p * 0.9;
-  });
+function buildWhiteWall() {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(2.15, 2.5, 0.14, M("#f8fafc", 0.92), 0, 0, 0, 0.05);
+  B.box(2.3, 0.16, 0.2, M("#0f766e", 0.7), 0, 1.3, 0, 0.03);
+  B.box(2.3, 0.16, 0.2, M("#0f766e", 0.7), 0, -1.3, 0, 0.03);
+  B.box(0.16, 2.5, 0.2, M("#115e59", 0.7), -1.12, 0, 0, 0.03);
+  B.box(0.16, 2.5, 0.2, M("#115e59", 0.7), 1.12, 0, 0, 0.03);
+  g.add(B.done());
+  const spot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 18), MB("#334155"));
+  spot.rotation.x = Math.PI / 2; spot.position.z = 0.1; spot.userData.noInk = true; g.add(spot);
+  return g;
+}
+function buildGhost() {
+  const g = new THREE.Group();
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.06, 48),
+    new THREE.MeshBasicMaterial({ color: "#22d3ee", transparent: true, opacity: 0.75, depthWrite: false }));
+  disc.rotation.x = Math.PI / 2; disc.userData.noInk = true; disc.renderOrder = 4; g.add(disc);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.07, 10, 56),
+    new THREE.MeshBasicMaterial({ color: "#67e8f9", transparent: true, opacity: 0.9, depthWrite: false }));
+  halo.position.z = 0.04; halo.userData.noInk = true; halo.renderOrder = 4; g.add(halo);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.07, 36),
+    new THREE.MeshBasicMaterial({ color: "#a5f3fc", transparent: true, opacity: 0.85, depthWrite: false }));
+  core.rotation.x = Math.PI / 2; core.position.z = 0.02; core.userData.noInk = true; core.renderOrder = 4; g.add(core);
+  g.userData.mats = [disc.material, halo.material, core.material];
+  return g;
+}
+function buildEye() {
+  const g = new THREE.Group(); const B = new Builder();
+  B.ball(0.72, M("#ffffff", 0.5), 0, 0, 0, [1.15, 0.92, 0.8]);
+  B.ball(0.34, EM("#0ea5e9", 0.5), 0, 0, 0.48, [1, 1, 0.55]);
+  B.ball(0.17, MB("#111827"), 0, 0, 0.62, [1, 1, 0.5]);
+  B.ball(0.07, MB("#ffffff"), -0.12, 0.14, 0.7, [1, 1, 0.5]);
+  for (let i = 0; i < 5; i++) {
+    const a = -0.7 + i * 0.35;
+    B.cyl(0.025, 0.34, M("#1f2937", 0.8), Math.sin(a) * 0.78, Math.cos(a) * 0.62 + 0.12, 0.28, [0, 0, -a], 8);
+  }
+  g.add(B.done());
+  return g;
+}
+function buildCones() {
+  // three cone cells: red / green / blue — red ones droop when tired (scene 7)
+  const g = new THREE.Group();
+  const cols = ["#ef4444", "#22c55e", "#3b82f6"];
+  const cells: THREE.Group[] = [];
+  for (let i = 0; i < 3; i++) {
+    const c = new THREE.Group(); const B = new Builder();
+    B.cyl(0.05, 0.62, EM(cols[i], 0.65), 0, 0.31, 0, [0, 0, 0], 16, 0.3);
+    B.ball(0.3, M(cols[i], 0.6), 0, -0.18, 0, [1, 0.85, 0.9]);
+    B.ball(0.1, MB("#ffffff"), -0.1, 0.02, 0.24, [0.8, 1, 0.5]);
+    B.ball(0.05, MB("#1e1b4b"), -0.1, 0.02, 0.3, [0.8, 1, 0.5]);
+    B.ball(0.1, MB("#ffffff"), 0.12, 0.02, 0.24, [0.8, 1, 0.5]);
+    B.ball(0.05, MB("#1e1b4b"), 0.12, 0.02, 0.3, [0.8, 1, 0.5]);
+    c.add(B.done());
+    c.position.set((i - 1) * 0.78, 0, 0);
+    g.add(c); cells.push(c);
+  }
+  g.userData.cells = cells;
+  return g;
 }
 function buildBrain() {
   const g = new THREE.Group(); const B = new Builder();
@@ -199,42 +193,11 @@ function buildBrain() {
   const sparks: THREE.Mesh[] = [];
   for (let i = 0; i < 12; i++) {
     const a = i / 12 * Math.PI * 2;
-    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), EM("#67e8f9", 1.8));
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), EM("#22d3ee", 2.2));
     sp.position.set(Math.cos(a) * 0.82, Math.sin(a) * 0.58 + 0.12, 0.42);
     sp.userData.noInk = true; g.add(sp); sparks.push(sp);
   }
   g.userData.sparks = sparks;
-  return g;
-}
-function buildBlend() {
-  // big eye + big ear + plus, arrow down into the brain (scenes 6-7)
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(2.3, 1.55, 0.12, M("#c7d2fe", 0.9), 0, 0.42, -0.08, 0.05);
-  g.add(B.done());
-  const eye = new THREE.Group();
-  const white = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), MB("#ffffff"));
-  white.scale.set(1.25, 0.82, 0.4); white.userData.noInk = true; eye.add(white);
-  const iris = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), EM("#2563eb", 0.7));
-  iris.scale.set(1, 1, 0.45); iris.position.z = 0.1; iris.userData.noInk = true; eye.add(iris);
-  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), MB("#111827"));
-  pupil.scale.set(1, 1, 0.5); pupil.position.z = 0.17; pupil.userData.noInk = true; eye.add(pupil);
-  eye.position.set(-0.58, 0.45, 0.05); g.add(eye);
-  const ear = new THREE.Group();
-  const outer = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.13, 14, 36, Math.PI * 1.55), M("#FFD9B3", 0.8));
-  outer.rotation.z = -2.42; outer.scale.set(0.85, 1.15, 0.7); ear.add(outer);
-  const innerEar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.07, 12, 28, Math.PI * 1.4), M("#f2a65a", 0.8));
-  innerEar.rotation.z = -2.3; innerEar.position.z = 0.05; ear.add(innerEar);
-  const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), M("#FFD9B3", 0.8));
-  lobe.scale.set(0.9, 1.2, 0.7); lobe.position.set(-0.08, -0.38, 0); ear.add(lobe);
-  ear.position.set(0.62, 0.48, 0.05); g.add(ear);
-  const PB = new Builder();
-  PB.box(0.34, 0.11, 0.08, EM("#f59e0b", 1.0), 0.02, 0.45, 0.08, 0.02);
-  PB.box(0.11, 0.34, 0.08, EM("#f59e0b", 1.0), 0.02, 0.45, 0.08, 0.02);
-  // arrow down from eye+ear into the brain below
-  PB.cyl(0.07, 0.4, EM("#22c55e", 1.0), 0.02, -0.55, 0.05, [0, 0, 0], 14);
-  PB.cyl(0.02, 0.34, EM("#16a34a", 1.0), 0.02, -0.9, 0.05, [0, 0, 0], 18, 0.2);
-  g.add(PB.done());
-  g.userData = { eye, ear };
   return g;
 }
 
@@ -245,16 +208,16 @@ const proud = F_({ mouth: "smile", mouthOpen: 0.55, brows: { ang: 0.16, height: 
 const stare = F_({ mouth: "o", mouthOpen: 0.3, brows: { ang: 0.18, height: 0.05 } });
 const standFeet = { footR: { p: [-0.35, -1.18, 0.08] as V3, heading: 0 }, footL: { p: [0.35, -1.18, 0.08] as V3, heading: 0 } };
 // Hands always out at the sides / pointing, in front of the torso (z 0.6) so the
-// thin black arm line reads shoulder -> hand and never hides behind the hoodie.
+// thin black arm line reads shoulder -> hand and never hides behind the lab coat.
 const POSES: Partial<Pose3>[] = [
   { handR: [1.05, 1.5, 0.6], handL: [-0.85, 0.85, 0.6], head: { turn: 0.42, tilt: -0.04 }, face: blank },
-  { handR: [0.95, 1.2, 0.6], handL: [-0.9, 1.0, 0.6], head: { turn: 0.3, tilt: 0.06 }, face: smile },
+  { handR: [1.0, 1.35, 0.6], handL: [-0.9, 1.0, 0.6], head: { turn: 0.45, tilt: 0.0 }, face: stare },
   { handR: [1.0, 1.35, 0.6], handL: [-0.9, 1.05, 0.6], head: { turn: 0.45, tilt: 0.02 }, face: stare },
   { handR: [1.05, 1.45, 0.6], handL: [-0.85, 0.9, 0.6], head: { turn: 0.42, tilt: -0.06 }, face: blank },
   { handR: [1.05, 1.6, 0.6], handL: [-0.95, 1.5, 0.6], head: { turn: 0.4, tilt: -0.08 }, face: blank },
   { handR: [1.0, 1.45, 0.6], handL: [-0.9, 1.1, 0.6], head: { turn: 0.42, tilt: -0.04 }, face: proud },
   { handR: [1.0, 1.3, 0.6], handL: [-0.85, 0.85, 0.6], head: { turn: 0.45, tilt: 0.03 }, face: proud },
-  { handR: [0.95, 1.15, 0.6], handL: [-0.85, 0.8, 0.6], head: { turn: 0.4, tilt: 0.1 }, face: smile },
+  { handR: [0.95, 1.15, 0.6], handL: [-0.85, 0.8, 0.6], head: { turn: 0.4, tilt: 0.08 }, face: smile },
   { handR: [1.05, 1.55, 0.6], handL: [-0.9, 0.95, 0.6], head: { turn: 0.42, tilt: -0.1 }, face: proud },
   { handR: [1.05, 1.5, 0.6], handL: [-0.95, 1.4, 0.6], head: { turn: 0.42, tilt: -0.05 }, face: smile },
   { handR: [1.05, 1.75, 0.55], handL: [-0.85, 0.9, 0.6], head: { turn: 0.4, tilt: 0.02 }, face: smile },
@@ -264,6 +227,7 @@ function animPose(sc: number, F: number): Pose3 {
   const t = F / FPS, q = sceneQ(F);
   const pose: Pose3 = JSON.parse(JSON.stringify({ hips: [0, 0, 0], turn: 0, ...standFeet, face: smile, ...POSES[sc] }));
   const breath = Math.sin(t * 2.6);
+  // Ali myar fix (25 Dec): asal harkat nazar aye — bara bob, sar ghumao, dono haath swing
   pose.hips[1] += breath * 0.03 + Math.abs(Math.sin(t * 2.9)) * 0.045;
   pose.hips[0] += Math.sin(t * 1.45) * 0.05;
   if (pose.head) { pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 1.3) * 0.09;
@@ -273,28 +237,26 @@ function animPose(sc: number, F: number): Pose3 {
   pose.handR[1] += Math.sin(t * 2.9) * 0.08;
   pose.handR[0] += Math.sin(t * 1.9 + 0.6) * 0.06;
   pose.face.blink = Math.max(pose.face.blink ?? 0, blinkAt(F, BLINKS));
-  // eyes shut for the listening test (scene 1, and again in the loop scene)
-  if (sc === 1) pose.face.blink = 0.94;
-  if (sc === 0 && F >= wf("Close")) pose.face.blink = Math.min(0.94, (F - wf("Close")) / 12);
-  if (sc === 10 && F >= wf("closed", 1) && F < wf("What")) pose.face.blink = 0.94;
+  // the one real blink the script asks for, on "Blink"
+  const bf = wf("Blink");
+  if (F >= bf && F < bf + 9) pose.face.blink = Math.sin(((F - bf) / 9) * Math.PI);
   pose.face.eyesY = Math.sin(t * 0.75) * 0.012;
   const tk = talk(F, WORDS);
   if (tk.talking) { pose.face.mouth = "talk"; pose.face.talk = tk.mouth; }
-  if (sc === 2 || sc === 3) { // pointing at the lips, tapping each syllable
+  if (sc === 1 || sc === 2) { // counting on fingers: pointing hand taps each number
     pose.handR[1] += Math.abs(Math.sin(t * 4.4)) * 0.07;
     if (pose.head) pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 4.4) * 0.02;
   }
-  if (sc === 1 && pose.head) pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 2.2) * 0.05; // listening sway
+  if (sc === 3) { const e = q * q * (3 - 2 * q); pose.handR[0] = mix(1.0, 1.08, e); }
   if (sc === 4) { pose.hips[1] += Math.abs(Math.sin(t * 5.2)) * 0.04;
     pose.handR[1] += Math.sin(F * 1.6) * 0.06; pose.handL[1] += Math.cos(F * 1.6) * 0.06; }
-  if (sc === 6 || sc === 7) pose.handR[0] += Math.sin(F * 1.2) * 0.08;
+  if (sc === 6) pose.handR[0] += Math.sin(F * 1.2) * 0.08;
   if (sc === 7 && pose.head) pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 1.8) * 0.04;
-  if (sc === 9 && pose.head) pose.head.turn = (pose.head.turn ?? 0) + Math.sin(t * 3.4) * 0.09; // "not broken" head shake
   if (sc === 10) pose.handR[0] = 1.05 + Math.sin(F * 1.9) * 0.13; // wave to comments
   return pose;
 }
 
-/* ---------- world: painted room, hero left, lips panel / brain right, desk fills bottom ---------- */
+/* ---------- world: painted lab, hero left, stare circle / white wall right, bench fills bottom ---------- */
 function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.18;
   const L = mountLights(scene, gl);
@@ -302,68 +264,87 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(26, 18), MT(wallTex, 0.95));
   wall.position.set(0, 4.2, -3.4); wall.userData.noInk = true; root.add(wall);
   const warmKey = new THREE.PointLight("#ffe8c0", 18, 20, 1.6); warmKey.position.set(-1.8, 4.6, 3.4); root.add(warmKey);
-  const roomGlow = new THREE.PointLight("#22d3ee", 9, 11, 1.8); roomGlow.position.set(1.4, 3.4, 0.8); root.add(roomGlow);
+  const tealGlow = new THREE.PointLight("#2dd4bf", 9, 11, 1.8); tealGlow.position.set(1.4, 3.4, 0.8); root.add(tealGlow);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 15), MT(woodTex, 0.92));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 1.6); floor.receiveShadow = true; floor.userData.noInk = true; root.add(floor);
   const RB = new Builder();
-  // hanging lamps fill upper frame
+  // hanging lab lamps fill upper frame
   for (let i = 0; i < 5; i++) {
     const x = -2.6 + i * 1.3;
     RB.cyl(0.02, 0.7 + (i % 3) * 0.25, M("#1f2937", 0.8), x, 6.1, -2.6);
-    RB.ball(0.16, EM(i % 2 ? "#a5f3fc" : "#fde047", 1.5), x, 5.65 - (i % 3) * 0.25, -2.6);
+    RB.ball(0.16, EM(i % 2 ? "#99f6e4" : "#fde047", 1.5), x, 5.65 - (i % 3) * 0.25, -2.6);
   }
-  // bookshelf left-back (inside frame)
-  RB.box(1.7, 0.1, 0.42, M("#0f3d4a", 0.85), -1.98, 4.35, -2.7, 0.02);
-  RB.box(1.7, 0.1, 0.42, M("#0f3d4a", 0.85), -1.98, 3.55, -2.7, 0.02);
-  const bookCols = ["#ef4444", "#22c55e", "#3b82f6", "#f59e0b", "#a855f7", "#06b6d4"];
-  for (let i = 0; i < 12; i++) {
-    const row = i < 6 ? 0 : 1, k = i % 6;
-    RB.box(0.2, 0.52 + (k % 3) * 0.07, 0.3, M(bookCols[i % 6], 0.8),
-      -2.62 + k * 0.26, (row ? 3.55 : 4.35) + 0.32 + (k % 3) * 0.035, -2.7, 0.015);
+  // shelf with flasks, left-back (inside frame)
+  RB.box(1.7, 0.1, 0.42, M("#134e4a", 0.85), -1.98, 4.35, -2.7, 0.02);
+  RB.box(1.7, 0.1, 0.42, M("#134e4a", 0.85), -1.98, 3.55, -2.7, 0.02);
+  const flaskCols = ["#ef4444", "#22c55e", "#3b82f6", "#f59e0b", "#a855f7", "#06b6d4"];
+  for (let i = 0; i < 6; i++) {
+    RB.ball(0.17, EM(flaskCols[i], 0.6), -2.52 + (i % 3) * 0.55, 4.58, -2.7, [1, 1.15, 1]);
+    RB.cyl(0.06, 0.22, M("#e2e8f0", 0.5), -2.52 + (i % 3) * 0.55, 4.86, -2.7, [0, 0, 0], 10);
+    RB.ball(0.17, EM(flaskCols[(i + 3) % 6], 0.6), -2.52 + (i % 3) * 0.55, 3.78, -2.7, [1, 1.15, 1]);
+    RB.cyl(0.06, 0.22, M("#e2e8f0", 0.5), -2.52 + (i % 3) * 0.55, 4.06, -2.7, [0, 0, 0], 10);
   }
-  // dot poster right-back
-  RB.box(1.15, 1.6, 0.1, M("#111827", 0.85), 2.35, 4.55, -3.15, 0.03);
+  // eye chart right-back
+  RB.box(1.15, 1.6, 0.1, M("#f8fafc", 0.85), 2.35, 4.55, -3.15, 0.03);
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++)
-    RB.ball(0.09 - r * 0.012, EM(bookCols[(r + c) % 6], 0.9), 2.02 + c * 0.33, 5.05 - r * 0.34, -3.06, [1, 1, 0.4]);
+    RB.ball(0.09 - r * 0.012, M(flaskCols[(r + c) % 6], 0.7), 2.02 + c * 0.33, 5.05 - r * 0.34, -3.06, [1, 1, 0.4]);
   root.add(RB.done());
 
-  // foreground desk: top + front panel fill the bottom (no empty strip)
-  const desk = new THREE.Group(); root.add(desk);
+  // foreground lab bench: top + front panel fill the bottom (no empty strip)
+  const bench = new THREE.Group(); root.add(bench);
   const TB = new Builder();
   TB.box(4.3, 0.22, 2.1, MT(woodTex, 0.85), 1.9, 0.92, 1.55, 0.04);
-  TB.box(4.3, 1.7, 0.24, M("#0e3a45", 0.9), 1.9, 0.05, 2.45, 0.03);
-  TB.box(4.3, 0.16, 0.3, M("#155e75", 0.85), 1.9, 0.78, 2.45, 0.02);
-  desk.add(TB.done());
+  TB.box(4.3, 1.7, 0.24, M("#115e59", 0.9), 1.9, 0.05, 2.45, 0.03);
+  TB.box(4.3, 0.16, 0.3, M("#0f766e", 0.85), 1.9, 0.78, 2.45, 0.02);
+  bench.add(TB.done());
   const CB = new Builder();
   for (let i = 0; i < 5; i++) {
-    CB.box(0.68, 0.52, 0.06, M(i % 2 ? "#164e63" : "#0e7490", 0.9), 0.35 + i * 0.8, 0.32, 2.6, 0.02);
+    CB.box(0.68, 0.52, 0.06, M(i % 2 ? "#0d9488" : "#14b8a6", 0.9), 0.35 + i * 0.8, 0.32, 2.6, 0.02);
     CB.ball(0.05, EM("#fde047", 0.9), 0.35 + i * 0.8, 0.32, 2.66);
   }
-  desk.add(CB.done());
-  // books + mug on the desk
+  bench.add(CB.done());
+  // flasks + test tubes on the bench
   const FB = new Builder();
-  [[0.4, "#ef4444", 0], [0.42, "#3b82f6", 0.14], [0.38, "#22c55e", 0.28]].forEach(([x, col, dy]) => {
-    FB.box(0.62, 0.13, 0.46, M(col as string, 0.8), x as number, 1.1 + (dy as number), 1.55, 0.02);
+  [[0.35, "#ef4444"], [0.85, "#22c55e"], [1.35, "#3b82f6"]].forEach(([x, col]) => {
+    FB.ball(0.2, EM(col as string, 0.65), x as number, 1.22, 1.55, [1, 1.15, 1]);
+    FB.cyl(0.07, 0.26, M("#e2e8f0", 0.5), x as number, 1.55, 1.55, [0, 0, 0], 10);
   });
-  FB.cyl(0.17, 0.34, EM("#2563eb", 0.35), 1.25, 1.2, 1.6, [0, 0, 0], 20);
-  FB.cyl(0.14, 0.05, M("#451a03", 0.6), 1.25, 1.38, 1.6, [0, 0, 0], 20);
   for (let i = 0; i < 4; i++) {
-    FB.cyl(0.07, 0.5, EM(bookCols[i], 0.7), 2.15 + i * 0.24, 1.3, 1.7, [0, 0, 0], 12);
-    FB.ball(0.05, EM(bookCols[i], 1.2), 2.15 + i * 0.24, 1.62 + (i % 2) * 0.08, 1.7);
+    FB.cyl(0.07, 0.5, EM(flaskCols[i], 0.7), 2.15 + i * 0.24, 1.3, 1.7, [0, 0, 0], 12);
+    FB.ball(0.05, EM(flaskCols[i], 1.2), 2.15 + i * 0.24, 1.62 + (i % 2) * 0.08, 1.7);
   }
-  FB.box(1.15, 0.12, 0.3, M("#0f3d4a", 0.85), 2.5, 1.06, 1.7, 0.02);
+  FB.box(1.15, 0.12, 0.3, M("#134e4a", 0.85), 2.5, 1.06, 1.7, 0.02);
   root.add(FB.done());
 
-  const lipsPanel = buildLipsPanel(); lipsPanel.position.set(1.05, 3.05, -0.35); root.add(lipsPanel);
+  const red = buildRedCircle(); red.position.set(1.05, 3.05, -0.35); root.add(red);
+  const whiteWall = buildWhiteWall(); whiteWall.position.set(1.05, 3.1, -0.55); root.add(whiteWall);
+  const ghost = buildGhost(); ghost.position.set(1.05, 3.1, -0.32); root.add(ghost);
+  const eye = buildEye(); eye.position.set(1.0, 3.35, -0.3); root.add(eye);
+  const cones = buildCones(); cones.position.set(0.95, 2.5, -0.2); root.add(cones);
   const brain = buildBrain(); brain.position.set(1.05, 3.15, -0.25); brain.scale.setScalar(1.1); root.add(brain);
-  const blend = buildBlend(); blend.position.set(1.05, 3.55, -0.3); root.add(blend);
-  const brainSmall = buildBrain(); brainSmall.position.set(1.07, 2.05, -0.25); brainSmall.scale.setScalar(0.72); root.add(brainSmall);
-  // syllable chips under the lips: BA (heard) / GA (lips) / DA (blended)
-  const baChip = chip(["BA"], 1.15, "#4ade80"); baChip.position.set(1.05, 1.42, -0.1); root.add(baChip);
-  const gaChip = chip(["GA"], 1.15, "#fb923c"); gaChip.position.set(1.05, 1.42, -0.1); root.add(gaChip);
-  const daChip = chip(["DA"], 1.15, "#c084fc"); daChip.position.set(1.05, 1.42, -0.1); root.add(daChip);
-  const soundChip = chip(["SOUND: BA"], 1.5, "#4ade80"); soundChip.position.set(0.42, 1.42, -0.1); root.add(soundChip);
-  const lipsChip = chip(["LIPS: GA"], 1.5, "#fb923c"); lipsChip.position.set(1.68, 1.42, -0.1); root.add(lipsChip);
+
+  // count chips 1..10 appear as the VO counts (scenes 1-2)
+  const countWords = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const countChips = countWords.map((w, i) => {
+    const c = chip([String(i + 1)], 1.7, i < 5 ? "#fca5a5" : "#67e8f9");
+    c.position.set(0.25, 5.55, -0.6);
+    root.add(c); return c;
+  });
+  // signal bars (scene 8): red weak, green/blue strong
+  const bars = new THREE.Group(); root.add(bars);
+  const barPanel = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.15, 0.08), M("#f8fafc", 0.9));
+  barPanel.position.set(1.0, 2.42, -0.42); bars.add(barPanel);
+  const barBase = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 0.1), M("#334155", 0.8));
+  barBase.position.set(1.0, 1.95, -0.34); bars.add(barBase);
+  const barMeshes: THREE.Mesh[] = [];
+  [["#ef4444", 0.22], ["#22c55e", 0.85], ["#3b82f6", 0.78]].forEach(([col, h], i) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.34, h as number, 0.12), EM(col as string, 0.8));
+    b.position.set(0.45 + i * 0.55, 1.95 + (h as number) / 2, -0.3); bars.add(b); barMeshes.push(b);
+  });
+  // white light beam (scene 8)
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.55, 1.7, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: "#fef9c3", transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
+  beam.position.set(1.75, 3.5, -0.3); beam.rotation.z = 1.15; beam.userData.noInk = true; beam.renderOrder = 3; root.add(beam);
 
   const sparkCols = ["#67e8f9", "#fde047", "#a3e635", "#f472b6", "#c084fc"];
   const sparks: THREE.Mesh[] = [];
@@ -374,16 +355,15 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   const chipAt = (lines: string[], w: number, accent?: string) => {
     const c = chip(lines, w, accent); c.position.set(0.25, 5.55, -1.0); root.add(c); return c;
   };
-  const closedChip = chipAt(["EYES CLOSED", "JUST LISTEN"], 2.7, "#67e8f9");
-  const hearBaChip = chipAt(["YOU HEAR", "CLEAR BA"], 2.5, "#4ade80");
-  const watchChip = chipAt(["WATCH HIS", "LIPS NOW"], 2.6, "#fde047");
-  const lipsGaChip = chipAt(["LIPS SAY GA", "SOUND SAME"], 2.8, "#fb923c");
-  const daChipTop = chipAt(["WHY DOES IT", "SOUND LIKE DA?"], 2.9, "#c084fc");
-  const mcgurkChip = chipAt(["THE McGURK", "EFFECT"], 2.6, "#67e8f9");
-  const earsChip = chipAt(["EARS + LIPS", "TOGETHER"], 2.7, "#fde047");
-  const blendChip = chipAt(["BRAIN BLENDS", "BOTH CLUES"], 2.8, "#4ade80");
-  const wasBaChip = chipAt(["SOUND WAS BA", "ALL ALONG"], 2.8, "#4ade80");
-  const caveatChip = chipAt(["EARS NOT", "BROKEN"], 2.5, "#4ade80");
+  const stareChip = chipAt(["STARE AT", "THE DOT"], 2.3, "#fca5a5");
+  const countChip = chipAt(["KEEP YOUR", "EYES STILL"], 2.5, "#fca5a5");
+  const wallChip = chipAt(["NOW LOOK AT", "THE WHITE WALL"], 2.9, "#ffffff");
+  const ghostChip = chipAt(["A GLOWING", "CIRCLE?"], 2.4, "#67e8f9");
+  const afterChip = chipAt(["THAT IS AN", "AFTERIMAGE"], 2.6, "#67e8f9");
+  const coneChip = chipAt(["TINY CONE", "CELLS"], 2.3, "#fde047");
+  const tiredChip = chipAt(["RED CONES", "ARE TIRED"], 2.5, "#fca5a5");
+  const weakChip = chipAt(["RED SIGNAL", "STAYS WEAK"], 2.6, "#fca5a5");
+  const cyanChip = chipAt(["BLUE + GREEN", "= CYAN"], 2.6, "#67e8f9");
   const tryChip = chipAt(["TRY IT AGAIN", "TELL ME BELOW"], 2.8, "#a3e635");
 
   inkOutline(root, { width: 0.015, min: 1.4, max: 3.6, filter: (m) => !m.userData.noInk });
@@ -391,68 +371,70 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
 
   const apply = (sc: number, F: number) => {
     const t = F / FPS, q = sceneQ(F);
-    // lips panel: hook, test scenes, caveat, loop. Shape = what lips do.
-    const showLips = sc === 0 || sc === 1 || sc === 2 || sc === 3 || sc === 4 || sc === 8 || sc === 9 || sc === 10;
-    lipsPanel.visible = showLips;
-    if (showLips) {
-      lipsPanel.scale.setScalar(1.0);
-      lipsPanel.position.set(1.05, 3.05 + Math.sin(t * 1.8) * 0.03, -0.35);
-      let shape = 0.55;
-      if (sc === 0) shape = F < wf("ba") ? 0.55 : F < wf("ga") ? 0 : F < wf("da") ? 1 : 0.55;
-      else if (sc === 1) shape = 0;                    // heard ba, lips meet
-      else if (sc === 2) shape = F >= wf("lips", 0) ? 1 : 0.55;
-      else if (sc === 3) shape = 1;                    // lips shaping ga
-      else if (sc === 4) shape = 0.55;                 // heard da
-      else if (sc === 8) shape = F >= wf("lips", 2) ? 1 : 0;
-      else if (sc === 9) shape = 0.55;
-      else if (sc === 10) shape = F >= wf("closed", 1) && F < wf("What") ? 0 : 0.55;
-      setLips(lipsPanel, shape, t);
-      (lipsPanel.userData.badge as THREE.Group).visible = sc === 9 && q > 0.3;
-      if (sc === 9) (lipsPanel.userData.badge as THREE.Group).scale.setScalar(0.7 + Math.min(1, (q - 0.3) * 3) * 0.35);
+    const showRed = sc <= 2 || sc === 10;
+    red.visible = showRed;
+    if (showRed) {
+      const pulse = 1 + Math.sin(t * (sc === 0 ? 3.2 : 2.2)) * 0.025;
+      red.scale.setScalar((sc === 10 ? 0.68 : 1.08) * pulse);
+      red.position.set(sc === 10 ? 0.42 : 1.05, sc === 10 ? 3.35 : 3.05 + Math.sin(t * 2.1) * 0.04, -0.2);
     }
-    brain.visible = sc === 5;
+    const showWall = sc === 3 || sc === 4 || sc === 5 || sc === 10;
+    whiteWall.visible = showWall;
+    if (showWall) { whiteWall.position.set(sc === 10 ? 1.42 : 1.05, 3.1, -0.55); whiteWall.scale.setScalar(sc === 10 ? 0.78 : 1); }
+    // cyan ghost fades in on the wall (sc 4-5), returns small in the loop (sc 10)
+    const ghostK = sc === 4 ? Math.min(1, q * 2.4) : sc === 5 ? 1 : sc === 10 ? Math.min(1, q * 2) : 0;
+    ghost.visible = ghostK > 0.02;
+    if (ghost.visible) {
+      ghost.position.set(sc === 10 ? 1.42 : 1.05, 3.1 + Math.sin(t * 2.4) * 0.03, -0.32);
+      ghost.scale.setScalar((sc === 10 ? 0.55 : 0.92) * (0.85 + ghostK * 0.15 + Math.sin(t * 3.4) * 0.02));
+      (ghost.userData.mats as THREE.MeshBasicMaterial[]).forEach((m, i) => { m.opacity = ghostK * [0.72, 0.9, 0.85][i]; });
+    }
+    eye.visible = sc === 6 || sc === 8;
+    if (eye.visible) { eye.position.y = 3.35 + Math.sin(t * 2.3) * 0.05; eye.rotation.y = Math.sin(t * 1.4) * 0.14; }
+    cones.visible = sc === 6 || sc === 7;
+    if (cones.visible) {
+      (cones.userData.cells as THREE.Group[]).forEach((c, i) => {
+        const tired = sc === 7 && i === 0;
+        c.rotation.z = tired ? 0.42 + Math.sin(t * 1.6) * 0.05 : Math.sin(t * 2.6 + i * 2.1) * 0.06;
+        c.position.y = (tired ? -0.16 : Math.abs(Math.sin(t * 3 + i * 2.1)) * 0.07);
+        c.scale.setScalar(tired ? 0.88 : 1);
+      });
+    }
+    brain.visible = sc === 9;
     if (brain.visible) {
       brain.position.y = 3.15 + Math.sin(t * 2.2) * 0.06;
       (brain.userData.sparks as THREE.Mesh[]).forEach((sp, i) => sp.scale.setScalar(0.8 + Math.abs(Math.sin(t * 4 + i)) * 0.7));
     }
-    blend.visible = sc === 6 || sc === 7;
-    brainSmall.visible = sc === 6 || sc === 7;
-    if (blend.visible) {
-      (blend.userData.eye as THREE.Group).scale.setScalar(1 + Math.sin(t * 3.4) * 0.05);
-      (blend.userData.ear as THREE.Group).rotation.z = Math.sin(t * 2.8) * 0.07;
-      brainSmall.position.y = 2.05 + Math.sin(t * 2.4) * 0.04;
-      (brainSmall.userData.sparks as THREE.Mesh[]).forEach((sp, i) => sp.scale.setScalar(0.8 + Math.abs(Math.sin(t * 4 + i)) * 0.7));
-    }
-    // syllable chip under the panel follows the story
-    baChip.visible = sc === 1 || (sc === 10 && F >= wf("closed", 1) && F < wf("What"));
-    gaChip.visible = sc === 3;
-    daChip.visible = sc === 4 || (sc === 0 && F >= wf("da"));
-    soundChip.visible = sc === 8;
-    lipsChip.visible = sc === 8;
-    [baChip, gaChip, daChip, soundChip, lipsChip].forEach((c) => {
-      if (c.visible) c.scale.setScalar(0.96 + Math.sin(t * 3.6) * 0.04);
+    bars.visible = sc === 8;
+    beam.visible = false; // pale wedge read as a stray shape in stills
+    if (beam.visible) (beam.material as THREE.MeshBasicMaterial).opacity = 0.3 + Math.abs(Math.sin(t * 3)) * 0.2;
+    countChips.forEach((c, i) => {
+      const next = i < 9 ? wf(countWords[i + 1]) : BOUNDS[3];
+      const on = (sc === 1 || sc === 2) && F >= wf(countWords[i]) && F < next;
+      c.visible = on;
+      if (on) c.scale.setScalar(1 + Math.sin(t * 3.4 + i) * 0.04);
     });
     sparks.forEach((sp, i) => {
-      const on = sc === 4 || sc === 5 || sc === 9;
+      const on = (sc === 4 || sc === 5 || sc === 9) && ghostK > 0.1 || sc === 9;
       sp.visible = on;
       if (!on) return;
       const seed = sp.userData.seed as number, u = (F * 0.012 + i / 16) % 1;
       const ang = seed + u * 2.6, r = 1.05 - u * 0.3;
-      sp.position.set(1.05 + Math.cos(ang) * r, 3.15 + Math.sin(ang) * r * 0.95, 0.1);
+      const cx = sc === 9 ? 1.05 : 1.05, cy = sc === 9 ? 3.2 : 3.1;
+      sp.position.set(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r * 0.95, 0.1);
       sp.scale.setScalar(0.7 + u * 0.9);
     });
     const show = (c: THREE.Mesh, on: boolean) => { c.visible = on;
       if (on) c.scale.setScalar(0.94 + Math.sin(t * 3.2) * 0.03); };
-    show(closedChip, sc === 0 && F >= 155); // after hook text fades, no overlap
-    show(hearBaChip, sc === 1);
-    show(watchChip, sc === 2);
-    show(lipsGaChip, sc === 3);
-    show(daChipTop, sc === 4);
-    show(mcgurkChip, sc === 5);
-    show(earsChip, sc === 6);
-    show(blendChip, sc === 7);
-    show(wasBaChip, sc === 8);
-    show(caveatChip, sc === 9);
+    show(stareChip, sc === 0 && F >= 152);
+    show(countChip, sc === 1 && F < wf("one"));
+    show(wallChip, sc === 3);
+    show(ghostChip, sc === 4);
+    show(afterChip, sc === 5);
+    show(coneChip, sc === 6);
+    show(tiredChip, sc === 7);
+    show(weakChip, sc === 8);
+    show(cyanChip, sc === 9);
     show(tryChip, sc === 10 && F >= wf("Tell"));
   };
   return {
@@ -460,9 +442,9 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
     load: async () => { await L.load(skyUrls(staticFile)); },
     update: (sc: number, cam: THREE.PerspectiveCamera) => {
       const e = L.blend("afternoon", "afternoon", 0);
-      e.character.color = "#fff6e8"; e.character.ambient = "#e8e6f4";
+      e.character.color = "#fff6e8"; e.character.ambient = "#e8f4ee";
       L.light.fit(cam, 40, 26); scene.userData.camera = cam;
-      INK.color.set("#171233");
+      INK.color.set("#10231f");
       return e;
     },
     siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string } }) =>
@@ -475,13 +457,10 @@ const CAMS: Cam[] = Array.from({ length: 11 }, (_, i) => ({
   pos: [0.12 + (i % 3) * 0.05, 3.2, 7.15 - (i % 2) * 0.18] as V3,
   target: [0, 2.62, -0.8] as V3, fov: 60,
 }));
-const PUNCH: [string, number][] = [["ba", 0], ["closed", 0], ["lips", 0], ["ga", 1],
-  ["da", 1], ["McGurk", 0], ["alone", 0], ["disagree", 0], ["along", 0], ["broken", 0], ["comments", 0]];
+const PUNCH: [string, number][] = [["color", 0], ["red", 0], ["wall", 0], ["glowing", 0],
+  ["afterimage", 0], ["cone", 0], ["tires", 0], ["weak", 0], ["cyan", 0], ["appeared", 0]];
 const punchAt = (F: number) => { let v = 0; for (const [w, k] of PUNCH) { const d = F - wf(w, k);
   if (d >= 0 && d < 26) v = Math.max(v, Math.sin(Math.min(1, d / 26) * Math.PI) * 3.0); } return v; };
-// Camera NEVER sits still (Ali 24 Dec 09:56, tez 10:33 "camera movement
-// focus aur tez kro"): fast push-in/pull-out + pan on the subject every
-// scene, plus a constant lively sway/breath. Subject stays big and framed.
 const camAt = (F: number): Cam => {
   const sc = sceneOf(F), q = sceneQ(F), e = q * q * (3 - 2 * q), c = CAMS[sc];
   const dir = new THREE.Vector3(c.pos[0] - c.target[0], c.pos[1] - c.target[1], c.pos[2] - c.target[2]).normalize();
@@ -573,19 +552,19 @@ const Hook: React.FC = () => {
       <div style={{ textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, lineHeight: 1.1,
         transform: `scale(${0.82 + 0.18 * pop})`,
         color: "#ffffff", WebkitTextStroke: "13px #2a0a4a", paintOrder: "stroke", textShadow: glow }}>
-        <div style={{ fontSize: 88, whiteSpace: "nowrap" }}>BA, GA</div>
-        <div style={{ fontSize: 88, whiteSpace: "nowrap" }}><span style={{ color: "#c084fc" }}>OR DA?</span></div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>WHAT COLOR</div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>DO YOU <span style={{ color: "#67e8f9" }}>SEE?</span></div>
       </div>
     </AbsoluteFill>
   );
 };
 
 export const Film: React.FC = () => (
-  <AbsoluteFill style={{ backgroundColor: "#06202b" }}>
+  <AbsoluteFill style={{ backgroundColor: "#123a4d" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 400 }}>
       <Inner />
     </ThreeCanvas>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 46%, rgba(0,0,0,0) 58%, rgba(10,6,36,0.35) 100%)", pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 46%, rgba(0,0,0,0) 58%, rgba(6,30,28,0.35) 100%)", pointerEvents: "none" }} />
     <Hook />
     <Captions />
   </AbsoluteFill>
