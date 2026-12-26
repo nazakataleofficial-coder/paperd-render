@@ -1,0 +1,28 @@
+{
+  "label": "bearfix4-p2",
+  "frames": "962-1923",
+  "frame_count": 962,
+  "duration_s": 32.06666666666667,
+  "render_seconds": 584,
+  "video_bytes": 10261036,
+  "sha256": "97854ab4616b72b1555cd99d062812b34c96e9b9345e6320fa8a78d6c7a75c4c",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64"
+  ],
+  "run_id": "51915444844"
+}
