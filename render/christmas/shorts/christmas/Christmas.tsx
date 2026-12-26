@@ -1,5 +1,5 @@
 
-// PaperD Films survival · "Lightning Is Coming. Leave That Tree."
+// PaperD Films survival · "A Tornado Is Coming. Leave the Bridge."
 // Character FINAL lock: gol face + wahi torso, patli kaali lakir tangen/baazu,
 // chhote haath 0.48, sirf baal/dressing topic wali. Caption Style 8, hook 5s,
 // camera subject par continuously TEZ, background topic ke hisab se (purple nahi).
@@ -32,27 +32,29 @@ const wf = (word: string, k = 0) => WORDS.filter((w) => norm(w.t) === norm(word)
 
 type SceneCfg = { start: string; chip: string[]; accent: string; prop: string; pose: string; icon: "x" | "tick" | ""; weather: string };
 const SCENES: SceneCfg[] = [
-  { start: "Thunder roars", chip: ["THAT TREE", "IS A TRAP"], accent: "#fca5a5", prop: "tree", pose: "panic", icon: "x", weather: "rain" },
-  { start: "Your instinct says", chip: ["STAY DRY?", "BAD IDEA"], accent: "#fde047", prop: "treeRain", pose: "happyDry", icon: "", weather: "rain" },
-  { start: "That is exactly", chip: ["LIGHTNING WANTS", "THE TALLEST"], accent: "#fca5a5", prop: "boltTree", pose: "pointUp", icon: "x", weather: "rain" },
-  { start: "If you can", chip: ["HEAR THUNDER", "= IN RANGE"], accent: "#fca5a5", prop: "range", pose: "ear", icon: "x", weather: "rain" },
-  { start: "No rain overhead", chip: ["NO RAIN?", "STILL STRIKES"], accent: "#fde047", prop: "distant", pose: "lookAround", icon: "x", weather: "" },
-  { start: "Under a lone", chip: ["IT JUMPS", "SIDEWAYS"], accent: "#fca5a5", prop: "sideJump", pose: "duck", icon: "x", weather: "rain" },
-  { start: "It can also", chip: ["THROUGH ROOTS", "TO YOUR FEET"], accent: "#fca5a5", prop: "roots", pose: "footLift", icon: "x", weather: "rain" },
-  { start: "Crouching does not", chip: ["CROUCH / LIE", "NOT SAFE"], accent: "#fca5a5", prop: "grass", pose: "crouchLie", icon: "x", weather: "rain" },
-  { start: "Rubber tires do", chip: ["TIRES NO", "METAL SHELL YES"], accent: "#fde047", prop: "car", pose: "point", icon: "", weather: "rain" },
-  { start: "So move now", chip: ["GET INSIDE", "A BUILDING"], accent: "#a3e635", prop: "building", pose: "run", icon: "tick", weather: "rain" },
-  { start: "No building", chip: ["HARD-TOP CAR", "WINDOWS UP"], accent: "#a3e635", prop: "car", pose: "windowUp", icon: "tick", weather: "rain" },
-  { start: "Not a tent", chip: ["TENT? PORCH?", "NOT SHELTER"], accent: "#fca5a5", prop: "tent3", pose: "noShake", icon: "x", weather: "rain" },
-  { start: "Inside stay away", chip: ["AWAY FROM", "PLUMBING + PLUGS"], accent: "#fde047", prop: "plumbing", pose: "backAway", icon: "", weather: "" },
-  { start: "Then wait", chip: ["WAIT 30 MIN", "AFTER LAST THUNDER"], accent: "#fde047", prop: "clock", pose: "wait", icon: "", weather: "" },
-  { start: "Every new rumble", chip: ["NEW RUMBLE", "RESTARTS CLOCK"], accent: "#fca5a5", prop: "clockReset", pose: "headGrab", icon: "x", weather: "" },
-  { start: "Weather officials put", chip: ["WHEN THUNDER", "ROARS..."], accent: "#a3e635", prop: "board", pose: "point", icon: "tick", weather: "rain" },
-  { start: "And remember the", chip: ["NO PLACE OUTSIDE", "IS SAFE"], accent: "#fca5a5", prop: "field", pose: "lookAround", icon: "x", weather: "rain" },
-  { start: "So leave the", chip: ["LEAVE THE TREE", "NOW"], accent: "#a3e635", prop: "treeBuilding", pose: "run", icon: "tick", weather: "rain" },
-  { start: "Better wet and", chip: ["WET + SAFE", "BEATS DRY + DEAD"], accent: "#a3e635", prop: "building", pose: "wetShake", icon: "tick", weather: "rain" },
-  { start: "Hear thunder get", chip: ["HEAR IT", "GET IN \u00b7 WAIT 30"], accent: "#a3e635", prop: "recap", pose: "recap", icon: "tick", weather: "" },
-  { start: "Would you have", chip: ["WOULD YOU", "HIDE THERE?"], accent: "#fde047", prop: "treeBuilding", pose: "wave", icon: "", weather: "rain" },
+  { start: "A tornado is", chip: ["HIDE UNDER", "THE BRIDGE?"], accent: "#fca5a5", prop: "tornadoBridge", pose: "panic", icon: "", weather: "wind" },
+  { start: "It looks solid", chip: ["CONCRETE +", "GIRDERS"], accent: "#fde047", prop: "bridge", pose: "gripUp", icon: "", weather: "wind" },
+  { start: "That shelter is", chip: ["AN ILLUSION", "IT KILLS"], accent: "#fca5a5", prop: "bridgeX", pose: "noShake", icon: "x", weather: "wind" },
+  { start: "Climbing under an", chip: ["HIGHER =", "FASTER WIND"], accent: "#fca5a5", prop: "slope", pose: "climb", icon: "x", weather: "wind" },
+  { start: "Worse it makes", chip: ["A STILL TARGET", "FOR DEBRIS"], accent: "#fca5a5", prop: "debrisTarget", pose: "duck", icon: "x", weather: "debris" },
+  { start: "Debris is what", chip: ["WOOD \u00b7 METAL", "GLASS \u00b7 SIGNS"], accent: "#fca5a5", prop: "debris4", pose: "dodge", icon: "x", weather: "debris" },
+  { start: "On May third", chip: ["MAY 3, 1999", "OKLAHOMA"], accent: "#fde047", prop: "calendar", pose: "point", icon: "", weather: "wind" },
+  { start: "Someone died at", chip: ["3 OVERPASSES", "3 DEATHS"], accent: "#fca5a5", prop: "threeBridges", pose: "bow", icon: "x", weather: "wind" },
+  { start: "Others were badly", chip: ["CARS TRAPPED", "DRIVERS BEHIND"], accent: "#fca5a5", prop: "carQueue", pose: "horn", icon: "x", weather: "wind" },
+  { start: "Warnings matter", chip: ["TAKE SHELTER", "DON'T WAIT"], accent: "#fca5a5", prop: "warning", pose: "panic", icon: "x", weather: "wind" },
+  { start: "So leave the", chip: ["LEAVE THE BRIDGE", "FIND A BUILDING"], accent: "#a3e635", prop: "bridgeBuilding", pose: "run", icon: "tick", weather: "wind" },
+  { start: "Lowest floor", chip: ["LOWEST FLOOR", "SMALL ROOM"], accent: "#a3e635", prop: "section", pose: "point", icon: "tick", weather: "" },
+  { start: "Bathroom closet or", chip: ["BATHROOM \u00b7 CLOSET", "HALLWAY"], accent: "#a3e635", prop: "rooms", pose: "recap", icon: "tick", weather: "" },
+  { start: "Cover your head", chip: ["COVER HEAD", "AND NECK"], accent: "#a3e635", prop: "roomCover", pose: "coverSit", icon: "tick", weather: "" },
+  { start: "No building in", chip: ["A CAR IS", "NOT SAFE"], accent: "#fca5a5", prop: "carRed", pose: "backAway", icon: "x", weather: "wind" },
+  { start: "If you cannot", chip: ["SEAT BELT", "ON"], accent: "#fde047", prop: "seatbelt", pose: "belt", icon: "", weather: "" },
+  { start: "Get low below", chip: ["GET LOW", "COVER HEAD"], accent: "#fde047", prop: "carDebris", pose: "duck", icon: "x", weather: "debris" },
+  { start: "Or as a", chip: ["LAST RESORT", "LOW DITCH"], accent: "#fde047", prop: "ditch", pose: "backAway", icon: "", weather: "wind" },
+  { start: "Face down hands", chip: ["FACE DOWN", "HANDS ON HEAD"], accent: "#fde047", prop: "ditch", pose: "lie", icon: "", weather: "wind" },
+  { start: "Never block the", chip: ["NEVER BLOCK", "THE ROAD"], accent: "#a3e635", prop: "road", pose: "point", icon: "tick", weather: "wind" },
+  { start: "Bridge car ditch", chip: ["NONE IS SAFE", "BUILDING FIRST"], accent: "#a3e635", prop: "buildingFirst", pose: "point", icon: "tick", weather: "wind" },
+  { start: "That is the", chip: ["SECONDS", "MATTER"], accent: "#a3e635", prop: "buildingGlow", pose: "shrug", icon: "tick", weather: "" },
+  { start: "Would you have", chip: ["WOULD YOU", "STOP THERE?"], accent: "#fde047", prop: "stormFar", pose: "wave", icon: "", weather: "" },
 ];
 const STARTS = SCENES.map((s) => seqF(s.start));
 export const BOUNDS = [0, ...STARTS.slice(1).map((f) => Math.max(1, f - 5)), FRAMES];
@@ -60,16 +62,16 @@ const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < SCENES.length; 
 const sceneQ = (F: number) => { const sc = sceneOf(F); return clamp((F - BOUNDS[sc]) / Math.max(1, BOUNDS[sc + 1] - BOUNDS[sc])); };
 
 const heroStyle: Style3 = {
-  stripeA: "#eab308", stripeB: "#fef9c3", bandana: "#854d0e", dots: "#fff7ed",
+  stripeA: "#b91c1c", stripeB: "#fee2e2", bandana: "#7f1d1d", dots: "#fff7ed",
   skin: "#FFD9B3", skinShade: [0.94, 0.74, 0.58], width: 1.32, size: 1.06,
   mark: { t: "freckles" },
   hat: null,
-  hair: { color: "#1f160e", theta: 0.92, amp: 0.015, spikes: 0, tufts: 0, vol: 0.012 },
+  hair: { color: "#2b2118", theta: 0.72, amp: 0.09, spikes: 5, tufts: 2, vol: 0.05 },
   clothes: [
-    { t: "plain", color: "#facc15" },
-    { t: "panel", s0: 0.04, s1: 1.16, a: 0.07, color: "#1e293b" },
-    { t: "band", s0: 0.02, s1: 0.12, color: "#eab308" },
-    { t: "band", s0: 0.86, s1: 0.98, color: "#fde047" },
+    { t: "plain", color: "#dc2626" },
+    { t: "panel", s0: 0.04, s1: 1.16, a: 0.1, color: "#f8fafc" },
+    { t: "buttons", ang: 0.3, s0: 0.3, s1: 0.95, n: 3, r: 0.04, color: "#1e293b" },
+    { t: "band", s0: 0.02, s1: 0.1, color: "#991b1b" },
   ],
 };
 
@@ -81,7 +83,7 @@ function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) 
 }
 const wallTex = tex(1024, 1024, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 1024);
-  gr.addColorStop(0, "#2e4a62"); gr.addColorStop(0.55, "#22384e"); gr.addColorStop(1, "#16283a");
+  gr.addColorStop(0, "#5a4a3a"); gr.addColorStop(0.55, "#463a2e"); gr.addColorStop(1, "#2e2620");
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 46; i++) { // painted storm blobs
     g.fillStyle = `rgba(255,255,255,${0.03 + (i % 4) * 0.02})`;
@@ -93,9 +95,9 @@ const wallTex = tex(1024, 1024, (g) => {
   }
 });
 const groundTex = tex(1024, 512, (g) => {
-  g.fillStyle = "#2f6b2f"; g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = "#6b5a44"; g.fillRect(0, 0, 1024, 512);
   for (let i = 0; i < 90; i++) {
-    g.fillStyle = i % 2 ? "rgba(34,197,94,0.25)" : "rgba(20,83,45,0.35)";
+    g.fillStyle = i % 2 ? "rgba(214,211,209,0.18)" : "rgba(68,64,60,0.35)";
     g.beginPath(); g.ellipse((i * 149) % 1024, (i * 97) % 512, 40 + (i % 5) * 22, 10 + (i % 3) * 6, 0, 0, 7); g.fill();
   }
 });
@@ -503,7 +505,7 @@ const smile = F_({ mouth: "smile", mouthOpen: 0.7, brows: { ang: 0.1, height: 0.
 const proud = F_({ mouth: "smile", mouthOpen: 0.55, brows: { ang: 0.16, height: 0.02 } });
 const sad = F_({ mouth: "wavy", mouthOpen: 0.4, brows: { ang: -0.28, height: 0.05 } });
 const standFeet = { footR: { p: [-0.35, -1.18, 0.08] as V3, heading: 0 }, footL: { p: [0.35, -1.18, 0.08] as V3, heading: 0 } };
-const BLINKS = [170, 390, 610, 840, 1070, 1300, 1530, 1760, 1990, 2220, 2450];
+const BLINKS = [111, 217, 297, 398, 481, 558, 637, 722, 811, 909, 1017, 1129, 1223, 1315, 1428, 1503, 1595, 1707, 1800, 1876, 1980, 2088, 2180, 2262, 2377, 2482, 2578]; // natural blink every 2.5-3.8s (Ali 26 Dec)
 function animPose(sc: number, F: number): Pose3 {
   const t = F / FPS, q = sceneQ(F), kind = SCENES[sc].pose;
   const pose: Pose3 = JSON.parse(JSON.stringify({ hips: [0, 0, 0], turn: 0, ...standFeet, face: smile,
@@ -633,14 +635,14 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(28, 19), MT(wallTex, 0.95));
   wall.position.set(0, 4.4, -3.7); wall.userData.noInk = true; root.add(wall);
   const key = new THREE.PointLight("#ffe8c0", 18, 22, 1.6); key.position.set(-1.8, 4.8, 3.6); root.add(key);
-  const accent = new THREE.PointLight("#7dd3fc", 9, 13, 1.8); accent.position.set(1.7, 4.4, 0.8); root.add(accent);
+  const accent = new THREE.PointLight("#fbbf24", 9, 13, 1.8); accent.position.set(1.7, 4.4, 0.8); root.add(accent);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 16), MT(groundTex, 0.95));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 1.7); floor.userData.noInk = true; root.add(floor);
   // distant filled background: hills + far trees/houses
   const bg = new THREE.Group(); root.add(bg);
   const B = new Builder();
-  B.ball(2.6, M("#1e3a2f", 0.98), -3.4, -0.7, -3.0, [1.5, 0.55, 0.5]);
-  B.ball(3.0, M("#1e3a2f", 0.98), 3.6, -0.8, -3.1, [1.5, 0.5, 0.5]);
+  B.ball(2.6, M("#3f3428", 0.98), -3.4, -0.7, -3.0, [1.5, 0.55, 0.5]);
+  B.ball(3.0, M("#3f3428", 0.98), 3.6, -0.8, -3.1, [1.5, 0.5, 0.5]);
   bg.add(B.done(false));
   const farTree = treeMesh(0.5); farTree.position.set(-2.55, 0, -2.3); bg.add(farTree);
   const farTree2 = treeMesh(0.42); farTree2.position.set(2.65, 0, -2.4); bg.add(farTree2);
@@ -740,7 +742,7 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
 }
 
 type Cam = { pos: V3; target: V3; fov: number };
-const PUNCH: [string, number][] = [["roars",0],["exactly",0],["struck",0],["sideways",0],["roots",0],["crouching",0],["tires",0],["building",0],["tent",0],["plumbing",0],["thirty",0],["restarts",0],["indoors",0],["safe",2],["below",0]];
+const PUNCH: [string, number][] = [["tornado",0],["illusion",0],["faster",0],["debris",0],["died",0],["shelter",0],["building",0],["windows",0],["cover",0],["belt",0],["ditch",0],["never",0],["always",0],["below",0]];
 const punchAt = (F: number) => { let v = 0; for (const [w, k] of PUNCH) { const d = F - wf(w, k);
   if (d >= 0 && d < 22) v = Math.max(v, Math.sin(Math.min(1, d / 22) * Math.PI) * 4.2); } return v; };
 const camAt = (F: number): Cam => {
@@ -828,15 +830,15 @@ const Hook: React.FC = () => {
       <div style={{ textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, lineHeight: 1.1,
         transform: `scale(${0.82 + 0.18 * pop})`,
         color: "#ffffff", WebkitTextStroke: "13px #2a0a4a", paintOrder: "stroke", textShadow: glow }}>
-        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>THAT TREE</div>
-        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>IS A <span style={{ color: "#fca5a5" }}>TRAP!</span></div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>HIDE UNDER</div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>THE <span style={{ color: "#fca5a5" }}>BRIDGE?</span></div>
       </div>
     </AbsoluteFill>
   );
 };
 
 export const Film: React.FC = () => (
-  <AbsoluteFill style={{ backgroundColor: "#16283a" }}>
+  <AbsoluteFill style={{ backgroundColor: "#2e2620" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 400 }}>
       <Inner />
     </ThreeCanvas>

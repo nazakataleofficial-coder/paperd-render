@@ -238,14 +238,15 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     if (m === "noEye") continue;
     x.save(); x.translate(ex, ey); x.scale(comp, 1);
     if (m === "patch") { x.beginPath(); x.ellipse(0, 0.005, 0.1, 0.09, 0, 0, Math.PI * 2); x.fill(); x.restore(); continue; }
-    const ab = (1 - blink) * (1 - (side === -1 ? Math.min(1, Math.max(0, face.wink ?? 0)) : 0));
+    const abRaw = (1 - blink) * (1 - (side === -1 ? Math.min(1, Math.max(0, face.wink ?? 0)) : 0));
+    const ab = ["arc", "moon", "line", "chevron"].includes(face.eyes) ? 1 : abRaw; // closed-eye expressions: no extra blink
     if (m === "slashV") { slashEye(x, face, side); x.restore(); continue; }
     if (face.brows && m !== "slash") { // no brow over the slash: brow + lid + scar read as a double cross
       x.save(); x.translate(0, -0.118 - face.brows.height); x.rotate(side * face.brows.ang);
       penStroke(x, -0.1, 0.004, 0, -0.016, 0.1, 0.004, 0.034); x.restore();
     }
     const wink = side === -1 ? Math.min(1, Math.max(0, face.wink ?? 0)) : 0;
-    const kind = m === "slash" ? "slash" : (blink > 0.92 || wink > 0.92) ? "line" : face.eyes;
+    const kind = m === "slash" ? "slash" : (!["arc", "moon", "line", "chevron"].includes(face.eyes) && (blink > 0.92 || wink > 0.92)) ? "line" : face.eyes;
     if (kind === "slash") {
       // closed eye of the slash: lid curved downwards and the long scar, thin and slightly tilted, pushed outwards (a line + a line read as a cross)
       penStroke(x, -0.092, -0.012, 0, 0.034, 0.092, -0.004, 0.03);
