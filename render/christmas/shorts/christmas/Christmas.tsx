@@ -154,15 +154,15 @@ function icon(kind: "x" | "tick", w: number) {
 function buildBear(fur: string, muzzle: string, grizzly = false) {
   const g = new THREE.Group(); const B = new Builder();
   const furM = M(fur, 1), darkM = M("#171310", 0.95), muzM = M(muzzle, 0.95);
-  B.ball(1, furM, 0, 1.42, -0.15, [1.08, 0.94, 1.34]);                 // bara jism
-  if (grizzly) B.ball(0.62, furM, 0, 2.02, 0.28, [1.05, 0.72, 0.95]);  // kandhe ka kohaan (grizzly)
-  B.ball(0.8, furM, 0, 1.62, 0.72, [1.02, 0.9, 0.9]);                  // gardan/seena
-  B.ball(0.34, furM, 0, 1.5, -1.42, [0.8, 0.8, 0.7]);                  // dum
+  B.ball(1, furM, 0, 1.55, -0.15, [1.1, 1.04, 1.34]);                  // bara ooncha jism
+  if (grizzly) B.ball(0.66, furM, 0, 2.24, 0.28, [1.08, 0.78, 0.95]);  // kandhe ka ooncha kohaan (grizzly)
+  B.ball(0.84, furM, 0, 1.78, 0.72, [1.04, 0.96, 0.9]);                // gardan/seena
+  B.ball(0.34, furM, 0, 1.62, -1.42, [0.8, 0.8, 0.7]);                 // dum
   // fur ke guchhe kandhon par
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2;
-    B.ball(0.24, furM, Math.cos(a) * 0.92, 1.55 + Math.sin(a) * 0.72, 0.55, [1, 1.25, 1]); }
+    B.ball(0.24, furM, Math.cos(a) * 0.94, 1.72 + Math.sin(a) * 0.8, 0.55, [1, 1.25, 1]); }
   g.add(B.done());
-  const head = new THREE.Group(); head.position.set(0, 1.78, 1.28); g.add(head);
+  const head = new THREE.Group(); head.position.set(0, 2.02, 1.3); g.add(head);
   const HB = new Builder();
   HB.ball(0.64, furM, 0, 0, 0, [1, 0.94, 0.96]);                       // khopdi
   HB.ball(0.23, furM, -0.44, 0.52, -0.08); HB.ball(0.23, furM, 0.44, 0.52, -0.08); // kaan
@@ -180,12 +180,12 @@ function buildBear(fur: string, muzzle: string, grizzly = false) {
   jaw.add(JB.done());
   const legs: THREE.Group[] = [];
   for (const [lx, lz] of [[-0.66, 0.72], [0.66, 0.72], [-0.68, -0.95], [0.68, -0.95]] as [number, number][]) {
-    const leg = new THREE.Group(); leg.position.set(lx, 1.08, lz); g.add(leg);
+    const leg = new THREE.Group(); leg.position.set(lx, 1.22, lz); g.add(leg);
     const LB = new Builder();
-    LB.cyl(0.27, 1.05, furM, 0, -0.5, 0, [0, 0, 0], 14, 0.32);
-    LB.ball(0.3, furM, 0, -1.02, 0.14, [1, 0.62, 1.35]);               // panja
+    LB.cyl(0.28, 1.18, furM, 0, -0.56, 0, [0, 0, 0], 14, 0.33);
+    LB.ball(0.31, furM, 0, -1.14, 0.14, [1, 0.62, 1.35]);              // panja
     for (let cI = -1; cI <= 1; cI++)
-      LB.cyl(0.04, 0.3, M("#e7e5e4", 0.55), cI * 0.17, -1.08, 0.52, [Math.PI / 2.25, 0, 0], 8, 0.006); // nakhun
+      LB.cyl(0.04, 0.3, M("#e7e5e4", 0.55), cI * 0.17, -1.2, 0.52, [Math.PI / 2.25, 0, 0], 8, 0.006); // nakhun
     leg.add(LB.done()); legs.push(leg);
   }
   g.userData = { head, jaw, legs };
@@ -423,8 +423,8 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 15), MT(floorTex, 0.95));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 1.6); floor.receiveShadow = true; floor.userData.noInk = true; root.add(floor);
   root.add(buildJungle());
-  const tree = buildTree(); tree.position.set(1.48, 0, -1.95); tree.scale.setScalar(0.92); root.add(tree);
-  const tent = buildTent(); tent.position.set(-1.48, 0, -1.95); tent.scale.setScalar(0.88); root.add(tent);
+  const tree = buildTree(); tree.position.set(1.78, 0, -2.05); tree.scale.setScalar(0.95); root.add(tree);
+  const tent = buildTent(); tent.position.set(-1.22, 0, -2.05); tent.scale.setScalar(0.88); root.add(tent);
   const gauge = buildGauge(); gauge.position.set(-1.28, 4.28, -0.9); gauge.scale.setScalar(0.82); root.add(gauge);
 
   const bear = buildBear("#7c4a2d", "#c8a165", true); root.add(bear);        // grizzly (asal)
@@ -482,14 +482,14 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
     bluff: chipAt(["MOSTLY", "A BLUFF"], 2.6, 0.1, 5.42, "#fde047"),
     spray: chipAt(["BEAR SPRAY", "READY"], 2.8, 0.1, 5.42, "#a3e635"),
     split: chipAt(["CONTACT?", "RULE SPLITS"], 2.9, 0, 5.55, "#fde047"),
-    grizzlyLab: chipAt(["GRIZZLY"], 1.45, -1.42, 4.45, "#fbbf24"),
-    blackLab: chipAt(["BLACK BEAR"], 1.65, 1.42, 4.45, "#e7e5e4"),
+    grizzlyLab: chipAt(["GRIZZLY"], 1.45, -1.62, 4.45, "#fbbf24"),
+    blackLab: chipAt(["BLACK BEAR"], 1.65, 1.62, 4.45, "#e7e5e4"),
     playDead: chipAt(["PLAY DEAD", "STAY STILL"], 2.8, -0.35, 5.42, "#fde047"),
     still: chipAt(["WAIT UNTIL", "IT LEAVES"], 2.8, -0.35, 5.42, "#fde047"),
     fightBlack: chipAt(["NEVER PLAY DEAD", "FIGHT BACK!"], 3.0, 0, 5.42, "#fca5a5"),
     tent: chipAt(["STALKED? TENT?", "FIGHT!"], 2.9, 0.1, 5.42, "#fca5a5"),
     color: chipAt(["COLOR CAN", "LIE!"], 2.5, 0, 5.55, "#fde047"),
-    brownLab: chipAt(["BROWN ≠", "GRIZZLY"], 1.55, -1.42, 4.42, "#fbbf24"),
+    brownLab: chipAt(["BROWN ≠", "GRIZZLY"], 1.55, -1.62, 4.42, "#fbbf24"),
     recap1: chipAt(["STAND"], 1.55, -1.35, 5.35, "#a3e635"),
     recap2: chipAt(["SPEAK"], 1.55, 0, 5.6, "#a3e635"),
     recap3: chipAt(["SPRAY"], 1.55, 1.35, 5.35, "#a3e635"),
@@ -503,7 +503,7 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   const apply = (sc: number, F: number) => {
     const t = F / FPS, q = sceneQ(F), e = ease(q);
     night.visible = sc === 14;
-    tree.visible = sc === 3 || sc === 17;
+    tree.visible = sc === 3;
     tent.visible = sc === 14;
     gauge.visible = sc === 2;
     if (gauge.visible) (gauge.userData.needle as THREE.Group).rotation.z =
@@ -541,40 +541,40 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
     // sirf split/color scenes mein dono bear kinaron par aur character darmiyan aage.
     bear.visible = true; bearBlack.visible = false; bearBrown.visible = false;
     bear.rotation.set(0, 0, 0); bearBlack.rotation.set(0, 0, 0); bearBrown.rotation.set(0, 0, 0);
-    const BS = 0.78; // consistent bear scale poori video
+    const BS = 0.96; // consistent BARA bear scale poori video (character se ooncha, darawna)
     let mode = "idle";
     const place = (b: THREE.Group, x: number, y: number, z: number, ry: number, sc2 = BS) => {
       b.position.set(x, y, z); b.scale.setScalar(sc2); b.rotation.y = ry; };
-    if (sc === 0) { mode = "charge"; place(bear, mix(1.72, 1.5, e), 0, -1.55, -1.05, mix(0.84, BS, e)); }
-    else if (sc === 1) { mode = "chase"; place(bear, 1.52, 0, -1.55, -Math.PI / 2); }
-    else if (sc === 2) { mode = "charge"; place(bear, mix(1.75, 1.52, ease(clamp(q * 1.4))), 0, -1.55, -Math.PI / 2); }
+    if (sc === 0) { mode = "charge"; place(bear, mix(1.8, 1.58, e), 0, -1.85, -1.05, mix(1.0, BS, e)); }
+    else if (sc === 1) { mode = "chase"; place(bear, 1.6, 0, -1.9, -Math.PI / 2); }
+    else if (sc === 2) { mode = "charge"; place(bear, mix(1.85, 1.6, ease(clamp(q * 1.4))), 0, -1.9, -Math.PI / 2); }
     else if (sc === 3) { mode = "charge"; // darakht right kinare, bear tanay par, character left saaf
-      bear.position.set(1.2, mix(0.05, 1.2, e), -1.3); bear.scale.setScalar(0.7); bear.rotation.set(-1.22, -0.35, 0); }
-    else if (sc === 4) { mode = "idle"; place(bear, 1.52, 0, -1.6, -1.0); }
-    else if (sc === 5) { mode = "listen"; place(bear, 1.52, 0, -1.6, -1.0); }
-    else if (sc === 6) { mode = "listen"; place(bear, 1.54, 0, -1.65, -1.0); }
-    else if (sc === 7) { mode = "idle"; place(bear, 1.56, 0, -1.7, -1.0); }
+      bear.position.set(1.38, mix(0.05, 1.35, e), -1.6); bear.scale.setScalar(0.84); bear.rotation.set(-1.16, -0.1, 0.05); }
+    else if (sc === 4) { mode = "idle"; place(bear, 1.6, 0, -1.9, -1.0); }
+    else if (sc === 5) { mode = "listen"; place(bear, 1.6, 0, -1.9, -1.0); }
+    else if (sc === 6) { mode = "listen"; place(bear, 1.62, 0, -1.95, -1.0); }
+    else if (sc === 7) { mode = "idle"; place(bear, 1.64, 0, -2.0, -1.0); }
     else if (sc === 8) { const approach = ease(clamp(q / 0.55)), veer = ease(clamp((q - 0.62) / 0.34));
       mode = q < 0.6 ? "bound" : "leave";
-      place(bear, mix(mix(1.75, 1.48, approach), 1.85, veer), 0, -1.6, mix(-1.05, Math.PI / 2.3, veer), BS); }
-    else if (sc === 9) { mode = "roar"; place(bear, 1.52, 0, -1.6, -1.0); }
-    else if (sc === 10) { mode = "idle"; place(bear, -1.78, 0, -2.55, 1.0, 0.66);
-      bearBlack.visible = true; place(bearBlack, 1.78, 0, -2.55, -1.0, 0.66);
+      place(bear, mix(mix(1.85, 1.56, approach), 1.9, veer), 0, -1.9, mix(-1.05, Math.PI / 2.3, veer), BS); }
+    else if (sc === 9) { mode = "roar"; place(bear, 1.6, 0, -1.9, -1.0); }
+    else if (sc === 10) { mode = "idle"; place(bear, -2.45, 0, -3.35, 1.0, 0.74);
+      bearBlack.visible = true; place(bearBlack, 2.45, 0, -3.35, -1.0, 0.74);
       animBear(bearBlack, "idle", F + 40, q); }
-    else if (sc === 11) { mode = "sniff"; place(bear, 1.68, 0, -1.65, -1.05); }
-    else if (sc === 12) { mode = "leave"; place(bear, mix(1.52, 1.85, e), 0, mix(-1.6, -1.95, e), mix(-1.0, Math.PI / 2.3, e), BS); }
+    else if (sc === 11) { mode = "sniff"; place(bear, 1.82, 0, -2.2, -1.05); }
+    else if (sc === 12) { mode = "leave"; place(bear, mix(1.82, 2.0, e), 0, mix(-2.2, -2.5, e), mix(-1.0, Math.PI / 2.3, e), BS); }
     else if (sc === 13) { mode = "fight"; bear.visible = false; bearBlack.visible = true;
-      place(bearBlack, 1.52 + Math.sin(t * 7.2) * 0.04, 0.05, -1.6, -1.0);
+      place(bearBlack, 1.62 + Math.sin(t * 7.2) * 0.04, 0.05, -1.9, -1.0);
       bearBlack.rotation.x = -0.18; animBear(bearBlack, "rear", F, q); }
     else if (sc === 14) { mode = "roar"; bear.visible = false; bearBlack.visible = true;
       const recoil = ease(clamp((q - 0.55) / 0.3));
-      place(bearBlack, mix(1.52, 1.75, recoil), 0, -1.65, -1.0);
+      place(bearBlack, mix(1.6, 1.84, recoil), 0, -1.95, -1.0);
       animBear(bearBlack, recoil > 0.4 ? "rear" : "roar", F, q); }
-    else if (sc === 15) { mode = "idle"; place(bear, 1.78, 0, -2.55, -1.0, 0.66);
-      bearBrown.visible = true; place(bearBrown, -1.78, 0, -2.55, 1.0, 0.66);
+    else if (sc === 15) { mode = "idle"; place(bear, 2.45, 0, -3.35, -1.0, 0.74);
+      bearBrown.visible = true; place(bearBrown, -2.45, 0, -3.35, 1.0, 0.74);
       animBear(bearBrown, "listen", F + 70, q); }
-    else if (sc === 16) { mode = "listen"; place(bear, 1.58, 0, -1.85, -1.0, 0.76); }
-    else if (sc === 17) { mode = "leave"; place(bear, mix(1.28, 1.72, e), 0, -1.25, Math.PI / 2.5, 0.7); }
+    else if (sc === 16) { mode = "listen"; place(bear, 1.68, 0, -2.05, -1.0, 0.92); }
+    else if (sc === 17) { mode = "leave"; place(bear, mix(0.88, 1.18, e), 0, -1.75, Math.PI / 2, 0.88); }
     if (bear.visible) animBear(bear, mode, F, q);
 
     const show = (c: THREE.Mesh, on: boolean) => { c.visible = on;
@@ -612,8 +612,8 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
 type Cam = { pos: V3; target: V3; fov: number };
 // TEZ camera: har scene mein bara push/pan, sway tez, punch zoom beat par
 const CAMS: Cam[] = Array.from({ length: NSC }, (_, i) => ({
-  pos: [0.02 + (i % 3 - 1) * 0.1, 3.18, 7.55] as V3,
-  target: [0, 2.52, -0.9] as V3, fov: 58,
+  pos: [0.02 + (i % 3 - 1) * 0.1, 3.3, 8.65] as V3,
+  target: [0, 2.62, -0.9] as V3, fov: 58,
 }));
 const PUNCH: [string, number][] = [["charging", 0], ["freeze", 0], ["attack", 0], ["climb", 1],
   ["ground", 0], ["calm", 0], ["bigger", 0], ["pack", 0], ["bluffs", 0], ["spray", 0],
@@ -641,15 +641,15 @@ const camAt = (F: number): Cam => {
 const heroAt = (sc: number, F: number): { pos: V3; scale: number; rotZ: number } => {
   const t = F / FPS, q = sceneQ(F);
   const bob = Math.abs(Math.sin(t * 3.4)) * 0.035;
-  if (sc === 1) return { pos: [-1.08, 1.2 + Math.abs(Math.sin(t * 11)) * 0.045, 0.05], scale: 1.86, rotZ: 0 };
-  if (sc === 10 || sc === 15) return { pos: [0, 1.04 + bob, 0.45], scale: 1.42, rotZ: 0 };
+  if (sc === 1) return { pos: [-1.22, 1.2 + Math.abs(Math.sin(t * 11)) * 0.045, 0.05], scale: 1.86, rotZ: 0 };
+  if (sc === 10 || sc === 15) return { pos: [0, 0.98 + bob, 0.55], scale: 1.3, rotZ: 0 };
   if (sc === 11 || sc === 12) {
     const qq = sc === 11 ? Math.min(1, q * 3.4) : 1, ee = ease(qq);
-    return { pos: [mix(-1.08, -0.78, ee), mix(1.2, 0.88, ee), 0.3], scale: mix(1.86, 1.66, ee), rotZ: ee * -1.42 }; }
+    return { pos: [mix(-1.28, -1.02, ee), mix(1.2, 0.88, ee), 0.3], scale: mix(1.86, 1.6, ee), rotZ: ee * -1.42 }; }
   if (sc === 14) { const out = ease(clamp((q - 0.5) / 0.25));
     return { pos: [mix(-0.82, -0.58, out), 1.18 + bob, mix(-0.05, 0.22, out)], scale: 1.82, rotZ: 0 }; }
-  if (sc === 16 || sc === 17) return { pos: [-0.78, 1.2 + bob, 0.08], scale: 1.84, rotZ: 0 };
-  return { pos: [-1.14, 1.2 + bob, 0.05], scale: 1.86, rotZ: 0 };
+  if (sc === 16 || sc === 17) return { pos: [-0.98, 1.2 + bob, 0.08], scale: 1.84, rotZ: 0 };
+  return { pos: [-1.3, 1.2 + bob, 0.05], scale: 1.86, rotZ: 0 };
 };
 
 const Inner: React.FC = () => {
