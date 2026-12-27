@@ -37,11 +37,11 @@ const SCENES: SceneCfg[] = [
   { start: "That shelter is", chip: ["AN ILLUSION", "IT KILLS"], accent: "#fca5a5", prop: "bridgeX", pose: "noShake", icon: "x", weather: "wind" },
   { start: "Climbing under an", chip: ["HIGHER =", "FASTER WIND"], accent: "#fca5a5", prop: "slope", pose: "climb", icon: "x", weather: "wind" },
   { start: "Worse it makes", chip: ["A STILL TARGET", "FOR DEBRIS"], accent: "#fca5a5", prop: "debrisTarget", pose: "duck", icon: "x", weather: "debris" },
-  { start: "Debris is what", chip: ["WOOD \u00b7 METAL", "GLASS \u00b7 SIGNS"], accent: "#fca5a5", prop: "debris4", pose: "dodge", icon: "x", weather: "debris" },
+  { start: "That debris is", chip: ["WOOD \u00b7 METAL", "GLASS \u00b7 SIGNS"], accent: "#fca5a5", prop: "debris4", pose: "dodge", icon: "x", weather: "debris" },
   { start: "On May third", chip: ["MAY 3, 1999", "OKLAHOMA"], accent: "#fde047", prop: "calendar", pose: "point", icon: "", weather: "wind" },
   { start: "Someone died at", chip: ["3 OVERPASSES", "3 DEATHS"], accent: "#fca5a5", prop: "threeBridges", pose: "bow", icon: "x", weather: "wind" },
   { start: "Others were badly", chip: ["CARS TRAPPED", "DRIVERS BEHIND"], accent: "#fca5a5", prop: "carQueue", pose: "horn", icon: "x", weather: "wind" },
-  { start: "Warnings matter", chip: ["TAKE SHELTER", "DON'T WAIT"], accent: "#fca5a5", prop: "warning", pose: "panic", icon: "x", weather: "wind" },
+  { start: "And when the", chip: ["WIND FLIPS", "DIRECTION"], accent: "#fca5a5", prop: "windFlip", pose: "lookAround", icon: "x", weather: "debris" },
   { start: "So leave the", chip: ["LEAVE THE BRIDGE", "FIND A BUILDING"], accent: "#a3e635", prop: "bridgeBuilding", pose: "run", icon: "tick", weather: "wind" },
   { start: "Lowest floor", chip: ["LOWEST FLOOR", "SMALL ROOM"], accent: "#a3e635", prop: "section", pose: "point", icon: "tick", weather: "" },
   { start: "Bathroom closet or", chip: ["BATHROOM \u00b7 CLOSET", "HALLWAY"], accent: "#a3e635", prop: "rooms", pose: "recap", icon: "tick", weather: "" },
@@ -53,10 +53,11 @@ const SCENES: SceneCfg[] = [
   { start: "Face down hands", chip: ["FACE DOWN", "HANDS ON HEAD"], accent: "#fde047", prop: "ditch", pose: "lie", icon: "", weather: "wind" },
   { start: "Never block the", chip: ["NEVER BLOCK", "THE ROAD"], accent: "#a3e635", prop: "road", pose: "point", icon: "tick", weather: "wind" },
   { start: "Bridge car ditch", chip: ["NONE IS SAFE", "BUILDING FIRST"], accent: "#a3e635", prop: "buildingFirst", pose: "point", icon: "tick", weather: "wind" },
-  { start: "That is the", chip: ["SECONDS", "MATTER"], accent: "#a3e635", prop: "buildingGlow", pose: "shrug", icon: "tick", weather: "" },
+  { start: "So when that", chip: ["BUILDING FIRST", "ALWAYS"], accent: "#a3e635", prop: "buildingGlow", pose: "point", icon: "tick", weather: "wind" },
   { start: "Would you have", chip: ["WOULD YOU", "STOP THERE?"], accent: "#fde047", prop: "stormFar", pose: "wave", icon: "", weather: "" },
 ];
 const STARTS = SCENES.map((s) => seqF(s.start));
+for (let i = 1; i < STARTS.length; i++) if (STARTS[i] <= STARTS[i - 1]) STARTS[i] = STARTS[i - 1] + 90; // guard: match fail ho to scene chipke nahi
 export const BOUNDS = [0, ...STARTS.slice(1).map((f) => Math.max(1, f - 5)), FRAMES];
 const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < SCENES.length; i++) if (F >= BOUNDS[i]) sc = i; return sc; };
 const sceneQ = (F: number) => { const sc = sceneOf(F); return clamp((F - BOUNDS[sc]) / Math.max(1, BOUNDS[sc + 1] - BOUNDS[sc])); };
@@ -440,7 +441,7 @@ function buildProp(kind: string): THREE.Group {
       labels.forEach((l, i) => { const c = chip(l, 1.38, i === 1 ? "#a3e635" : "#fde047");
         c.name = "recapChip"; c.userData.idx = i; add(c, -1.28 + i * 1.28, 3.85, -0.3); });
       add(buildingMesh(1.5, 3.4, "#b45309"), 1.35, 0, -1.0); add(treeMesh(0.55), -1.8, 0, -1.05); break; }
-    case "tornadoBridge": { add(tornadoMesh(1.02), 1.25, 0, -1.25); add(bridgeMesh(0.92), -0.55, 0, -0.75); break; }
+    case "tornadoBridge": { add(tornadoMesh(1.18), 1.3, 0, -1.2); add(bridgeMesh(0.92), -0.55, 0, -0.75); break; }
     case "bridge": { add(bridgeMesh(1.02), 0.35, 0, -0.8); add(cloudMesh("#3f3a35", 1.4), 0.2, 5.75, -1.15); break; }
     case "bridgeX": { add(bridgeMesh(1.02), 0.35, 0, -0.8); const xi = icon("x", 1.7); add(xi, 0.45, 2.35, -0.05);
       add(tornadoMesh(0.62), -1.75, 0, -1.3); break; }
@@ -448,7 +449,7 @@ function buildProp(kind: string): THREE.Group {
     case "debrisTarget": { add(bridgeMesh(0.95), 0.75, 0, -1.0);
       const ring = mesh(new THREE.TorusGeometry(1.05, 0.05, 8, 48), EM("#ef4444", 1.3), -0.95, 2.0, 0.15, "glowPulse"); g.add(ring);
       for (let i = 0; i < 4; i++) { const d = debrisMesh(i, 0.72); d.position.set(-1.9 + i * 1.25, 3.6 - (i % 2) * 1.5, -0.25); g.add(d); } break; }
-    case "debris4": { for (let i = 0; i < 4; i++) { const d = debrisMesh(i, 1.05);
+    case "debris4": { for (let i = 0; i < 4; i++) { const d = debrisMesh(i, 1.3);
         d.position.set(-1.55 + (i % 2) * 2.5, 4.15 - Math.floor(i / 2) * 1.85, -0.45); g.add(d); }
       add(cloudMesh("#3f3a35", 1.35), 0.2, 5.8, -1.15); break; }
     case "calendar": { add(bridgeMesh(0.85), 0.9, 0, -1.15); add(tornadoMesh(0.8), -1.65, 0, -1.3);
@@ -463,6 +464,12 @@ function buildProp(kind: string): THREE.Group {
       const c3 = carMesh("#dc2626", 0.8); add(c3, -1.95, 0, -0.75); break; }
     case "warning": { const c = chip(["!"], 1.05, "#fca5a5"); c.name = "glowPulse"; add(c, 0.35, 3.95, -0.3);
       add(tornadoMesh(0.85), 1.65, 0, -1.3); add(bridgeMesh(0.7), -1.35, 0, -1.0); break; }
+    case "windFlip": { add(bridgeMesh(0.98), 0.35, 0, -0.85); add(tornadoMesh(0.78), 1.8, 0, -1.35);
+      const arrow = (flip: number, y: number, c: string) => { const B = new Builder();
+        B.box(1.7, 0.24, 0.12, EM(c, 1.1), 0, 0, 0, 0.05);
+        B.box(0.55, 0.55, 0.12, EM(c, 1.1), flip * 1.05, 0, 0, 0.05, [0, 0, Math.PI / 4]);
+        const a = B.done(false); a.name = "glowPulse"; a.position.set(0.1, y, -0.05); g.add(a); };
+      arrow(1, 4.55, "#fde047"); arrow(-1, 3.95, "#fca5a5"); break; }
     case "bridgeBuilding": { add(bridgeMesh(0.72), -1.55, 0, -1.05); add(buildingMesh(1.95, 4.7, "#78716c"), 1.2, 0, -0.9); break; }
     case "section": add(sectionMesh(0), 0.75, 0, -0.75); break;
     case "rooms": { const labels = [["BATH", "ROOM"], ["CLOSET"], ["HALL", "WAY"]];
@@ -611,7 +618,7 @@ function heroAt(sc: number, F: number): { pos: V3; scale: number; rotZ: number }
   const t = F / FPS, q = sceneQ(F), kind = SCENES[sc].pose;
   const bob = Math.abs(Math.sin(t * 3.4)) * 0.04;
   const e = q * q * (3 - 2 * q);
-  if (kind === "run") return { pos: [mix(-1.35, 0.05, e), 1.22 + Math.abs(Math.sin(t * 9.5)) * 0.06, 0.28], scale: 2.05, rotZ: -0.05 };
+  if (kind === "run") return { pos: [mix(-1.35, 0.05, e), 1.02 + Math.abs(Math.sin(t * 9.5)) * 0.06, 0.28], scale: 2.05, rotZ: -0.05 };
   if (kind === "climb") return { pos: [mix(-1.3, -0.35, e), mix(1.05, 1.95, e), 0.28], scale: 2.0, rotZ: -0.12 };
   if (kind === "crouchLie") {
     if (q < 0.45) return { pos: [-0.55, 0.98, 0.28], scale: 1.95, rotZ: 0 };
@@ -620,11 +627,11 @@ function heroAt(sc: number, F: number): { pos: V3; scale: number; rotZ: number }
   }
   if (kind === "lie") return { pos: [0.38, 0.72 + Math.sin(t * 1.9) * 0.015, 0.32], scale: 1.78, rotZ: 1.38 };
   if (kind === "coverSit") return { pos: [-0.85, 0.92, 0.3], scale: 2.0, rotZ: 0 };
-  if (kind === "duck" || kind === "dodge") return { pos: [-0.9, 1.1 + bob * 0.5, 0.28], scale: 2.05, rotZ: 0 };
-  if (kind === "backAway") return { pos: [mix(-0.45, -1.05, e), 1.22 + bob, 0.28], scale: 2.08, rotZ: 0 };
-  if (kind === "wave") return { pos: [-0.55, 1.22 + bob, 0.3], scale: 2.18, rotZ: 0 };
+  if (kind === "duck" || kind === "dodge") return { pos: [-0.9, 0.92 + bob * 0.5, 0.28], scale: 2.05, rotZ: 0 };
+  if (kind === "backAway") return { pos: [mix(-0.45, -1.05, e), 1.02 + bob, 0.28], scale: 2.08, rotZ: 0 };
+  if (kind === "wave") return { pos: [-0.55, 1.02 + bob, 0.3], scale: 2.18, rotZ: 0 };
   if (SCENES[sc].prop === "tent3") return { pos: [-1.28, 1.18 + bob, 0.3], scale: 1.98, rotZ: 0 };
-  return { pos: [-0.9, 1.22 + bob, 0.25], scale: 2.1, rotZ: 0 };
+  return { pos: [-0.9, 1.02 + bob, 0.25], scale: 2.1, rotZ: 0 };
 }
 
 
@@ -798,15 +805,15 @@ const camAt = (F: number): Cam => {
   const base: Cam = { pos: [0.08 + (sc % 3 - 1) * 0.2, 3.3 + (sc % 2) * 0.14, 7.05 - (sc % 2) * 0.3],
     target: [0.02, 2.66, -0.8], fov: 60 };
   const dir = new THREE.Vector3(base.pos[0] - base.target[0], base.pos[1] - base.target[1], base.pos[2] - base.target[2]).normalize();
-  const pan = (sc % 2 ? -1 : 1) * 0.36;
-  let a: V3 = [base.pos[0] + dir.x * 0.9 + pan, base.pos[1] + dir.y * 0.9 + 0.24, base.pos[2] + dir.z * 0.9];
-  let b: V3 = [base.pos[0] - dir.x * 0.55 - pan * 0.55, base.pos[1] - dir.y * 0.55 - 0.07, base.pos[2] - dir.z * 0.55];
+  const pan = (sc % 2 ? -1 : 1) * 0.62;
+  let a: V3 = [base.pos[0] + dir.x * 1.25 + pan, base.pos[1] + dir.y * 1.25 + 0.34, base.pos[2] + dir.z * 1.25];
+  let b: V3 = [base.pos[0] - dir.x * 0.85 - pan * 0.7, base.pos[1] - dir.y * 0.85 - 0.1, base.pos[2] - dir.z * 0.85];
   if (sc === SCENES.length - 1) { a = b; b = [0.08, 3.3, 6.6]; }
-  const sway = Math.sin(F * 0.09) * 0.06;
+  const sway = Math.sin(F * 0.16) * 0.09;
   return {
     pos: [mix(a[0], b[0], e) + sway, mix(a[1], b[1], e) + Math.sin(F * 0.11) * 0.04, mix(a[2], b[2], e)],
     target: [base.target[0] + Math.sin(F * 0.07) * 0.05, base.target[1] + Math.sin(F * 0.05) * 0.035, base.target[2]],
-    fov: base.fov + mix(1.9, -1.9, e) - punchAt(F),
+    fov: base.fov + mix(3.2, -3.2, e) - punchAt(F),
   };
 };
 
