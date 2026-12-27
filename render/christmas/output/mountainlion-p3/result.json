@@ -1,0 +1,30 @@
+{
+  "label": "mountainlion-p3",
+  "frames": "1828-2742",
+  "frame_count": 915,
+  "duration_s": 30.5,
+  "render_seconds": 560,
+  "video_bytes": 11524802,
+  "sha256": "79bce84a4f370f6521339b12f2f61ac7b2d69bacf5bbe8932493a8f5f364f281",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "52055409485"
+}
