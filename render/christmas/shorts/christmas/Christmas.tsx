@@ -1,8 +1,12 @@
-
-// PaperD Films survival · "Floodwater Six Inches Deep? Don't Walk In."
+// PaperD Films Survival Week 05 · "A Mountain Lion Watches You. Don't Run."
+// Facts/caveat: NPS mountain lion safety (never run/crouch/turn back, face it,
+// eye contact, look bigger, loud voice, lift kids without bending, back away,
+// never approach, fight back if attacked; Southern California father + rock).
 // Character FINAL lock: gol face + wahi torso, patli kaali lakir tangen/baazu,
-// chhote haath 0.48, sirf baal/dressing topic wali. Caption Style 8, hook 5s,
-// camera subject par continuously TEZ, background topic ke hisab se (purple nahi).
+// chhote haath 0.48, bandhe baal (ponytail), narangi trail-runner top.
+// Background pathreela bhoora pahar (purple nahi), caption Style 8, hook pehle 5s,
+// camera subject par continuously TEZ, asal character movement har scene.
+// EK mountain lion har scene, character se saaf faasla — mixup bilkul nahi.
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, registerRoot, Composition, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
@@ -29,49 +33,39 @@ const seqF = (seq: string) => {
   return 0;
 };
 const wf = (word: string, k = 0) => WORDS.filter((w) => norm(w.t) === norm(word))[k]?.f0 ?? 0;
-
-type SceneCfg = { start: string; chip: string[]; accent: string; prop: string; pose: string; icon: "x" | "tick" | ""; weather: string };
-const SCENES: SceneCfg[] = [
-  { start: "Only six inches", chip: ["ONLY SIX", "INCHES?"], accent: "#fca5a5", prop: "ruler", pose: "footLift", icon: "x", weather: "rain" },
-  { start: "And never let", chip: ["NEVER LET KIDS", "PLAY IN IT"], accent: "#fca5a5", prop: "puddle", pose: "noShake", icon: "x", weather: "rain" },
-  { start: "Would you walk", chip: ["WOULD YOU", "WALK IN?"], accent: "#fde047", prop: "ruler", pose: "shrug", icon: "", weather: "rain" },
-  { start: "Most people would", chip: ["LOOKS SHALLOW", "LOOKS HARMLESS"], accent: "#fde047", prop: "calmWater", pose: "shrug", icon: "", weather: "" },
-  { start: "That look is", chip: ["THAT LOOK", "IS THE TRAP"], accent: "#fca5a5", prop: "trapWater", pose: "backAway", icon: "x", weather: "rain" },
-  { start: "The National Weather", chip: ["6 INCHES", "KNOCKS YOU DOWN"], accent: "#fca5a5", prop: "knock", pose: "dodge", icon: "x", weather: "rain" },
-  { start: "Twelve inches can", chip: ["12 INCHES", "TAKES THE CAR"], accent: "#fca5a5", prop: "carFloat", pose: "panic", icon: "x", weather: "rain" },
-  { start: "And eighteen to", chip: ["18-24 INCHES", "SWEEPS SUV + TRUCK"], accent: "#fca5a5", prop: "suvFloat", pose: "headGrab", icon: "x", weather: "rain" },
-  { start: "But the depth", chip: ["DEPTH ISN'T", "THE WORST PART"], accent: "#fde047", prop: "darkWater", pose: "lookAround", icon: "", weather: "rain" },
-  { start: "You cannot see", chip: ["YOU CAN'T SEE", "THE ROAD"], accent: "#fca5a5", prop: "crossSection", pose: "point", icon: "x", weather: "" },
-  { start: "The pavement may", chip: ["ROAD WASHED OUT", "HOLE HIDING"], accent: "#fca5a5", prop: "crossHole", pose: "point", icon: "x", weather: "" },
-  { start: "One step and", chip: ["ONE STEP", "GROUND GONE"], accent: "#fca5a5", prop: "holeStep", pose: "footLift", icon: "x", weather: "rain" },
-  { start: "So do not test", chip: ["DON'T TEST IT", "FEET OR TIRES"], accent: "#fca5a5", prop: "feetTires", pose: "noShake", icon: "x", weather: "rain" },
-  { start: "Turn around That", chip: ["TURN AROUND", "THAT'S THE MOVE"], accent: "#a3e635", prop: "uturn", pose: "point", icon: "tick", weather: "" },
-  { start: "Never walk or", chip: ["NEVER WALK", "NEVER DRIVE"], accent: "#fca5a5", prop: "movingWater", pose: "backAway", icon: "x", weather: "rain" },
-  { start: "Never slip around", chip: ["DON'T GO AROUND", "THE BARRIER"], accent: "#fca5a5", prop: "barrier", pose: "noShake", icon: "x", weather: "rain" },
-  { start: "Head for higher", chip: ["HEAD FOR", "HIGHER GROUND"], accent: "#a3e635", prop: "hill", pose: "climb", icon: "tick", weather: "" },
-  { start: "The shortcut through", chip: ["SHORTCUT =", "TRAPPED"], accent: "#fca5a5", prop: "shortcut", pose: "headGrab", icon: "x", weather: "rain" },
-  { start: "Six inches knocks", chip: ["6 = DOWN", "12 = CAR GONE"], accent: "#fde047", prop: "recapBoards", pose: "recap", icon: "", weather: "rain" },
-  { start: "Remember those numbers", chip: ["REMEMBER", "6 AND 12"], accent: "#fde047", prop: "rulerCar", pose: "point", icon: "", weather: "" },
-  { start: "Turn around don't", chip: ["TURN AROUND", "DON'T DROWN"], accent: "#a3e635", prop: "uturn", pose: "point", icon: "tick", weather: "" },
-  { start: "Would you walk in or", chip: ["WALK IN OR", "TURN AROUND?"], accent: "#fde047", prop: "hillWater", pose: "wave", icon: "", weather: "rain" },
-];
-const STARTS = SCENES.map((s) => seqF(s.start));
+// 18 scenes, har beat ka subject wahi jis ki VO baat kare
+const STARTS = ["A mountain lion", "Running feels", "Running can trigger", "Crouching is",
+  "Turning your back", "So stop", "Do not approach", "Now make yourself", "Speak loudly",
+  "Pick up small", "Back away slowly", "Most lions want", "But if it",
+  "Stay on your", "Aim for the", "The National Park", "He fought off",
+  "People have survived", "Remember", "Face it", "Keep children close", "Would you run"].map(seqF);
 export const BOUNDS = [0, ...STARTS.slice(1).map((f) => Math.max(1, f - 5)), FRAMES];
-const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < SCENES.length; i++) if (F >= BOUNDS[i]) sc = i; return sc; };
+const NSC = 22;
+const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < NSC; i++) if (F >= BOUNDS[i]) sc = i; return sc; };
 const sceneQ = (F: number) => { const sc = sceneOf(F); return clamp((F - BOUNDS[sc]) / Math.max(1, BOUNDS[sc + 1] - BOUNDS[sc])); };
+const ease = (q: number) => q * q * (3 - 2 * q);
 
 const heroStyle: Style3 = {
-  stripeA: "#2563eb", stripeB: "#dbeafe", bandana: "#1e3a8a", dots: "#fff7ed",
+  stripeA: "#ea580c", stripeB: "#9a3412", bandana: "#7c2d12", dots: "#fff7ed",
   skin: "#FFD9B3", skinShade: [0.94, 0.74, 0.58], width: 1.32, size: 1.06,
   mark: { t: "freckles" },
   hat: null,
-  hair: { color: "#1f160e", theta: 0.92, amp: 0.015, spikes: 0, tufts: 0, vol: 0.012 },
+  hair: { color: "#3b2416", theta: 0.95, amp: 0.04, spikes: 3, tufts: 0, vol: 0.02 },
+  ponytail: { color: "#3b2416", band: "#ea580c", az: -1.95, length: 0.42 },
   clothes: [
-    { t: "plain", color: "#1d4ed8" },
-    { t: "panel", s0: 0.04, s1: 1.16, a: 0.07, color: "#172554" },
-    { t: "band", s0: 0.02, s1: 0.12, color: "#38bdf8" },
-    { t: "band", s0: 0.86, s1: 0.98, color: "#fde047" },
+    { t: "plain", color: "#ea580c" },
+    { t: "panel", s0: 0.04, s1: 1.16, a: 0.07, color: "#c2410c" },
+    { t: "band", s0: 0.52, s1: 0.64, color: "#f97316" },
+    { t: "band", s0: 0.02, s1: 0.1, color: "#431407" },
+    { t: "buttons", ang: 0.3, s0: 0.3, s1: 0.95, n: 3, r: 0.035, color: "#ffedd5" },
   ],
+};
+const childStyle: Style3 = {
+  stripeA: "#0ea5e9", stripeB: "#0369a1", bandana: "#075985", dots: "#fff7ed",
+  skin: "#FFD9B3", skinShade: [0.94, 0.74, 0.58], width: 1.32, size: 1.06,
+  hat: null,
+  hair: { color: "#3b2416", theta: 0.95, amp: 0.04, spikes: 3, tufts: 0, vol: 0.02 },
+  clothes: [{ t: "plain", color: "#0ea5e9" }, { t: "band", s0: 0.52, s1: 0.64, color: "#0284c7" }],
 };
 
 function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
@@ -80,39 +74,42 @@ function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-const wallTex = tex(1024, 1024, (g) => {
+// pathreela bhoora pahar: darmiyan saaf, kinaron par chotiyan, purple nahi
+const mountainTex = tex(1024, 1024, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 1024);
-  gr.addColorStop(0, "#14586b"); gr.addColorStop(0.55, "#0e4256"); gr.addColorStop(1, "#082a38");
+  gr.addColorStop(0, "#a67c52"); gr.addColorStop(0.55, "#7d5a3c"); gr.addColorStop(1, "#543d28");
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 46; i++) { // painted storm blobs
-    g.fillStyle = `rgba(255,255,255,${0.03 + (i % 4) * 0.02})`;
-    g.beginPath(); g.ellipse((i * 211) % 1024, (i * 137) % 620, 90 + (i % 5) * 34, 26 + (i % 3) * 12, 0, 0, 7); g.fill();
+  g.fillStyle = "rgba(254,243,199,0.10)"; g.beginPath(); g.arc(150, 130, 74, 0, 7); g.fill();
+  for (const [x, h, w] of [[-40, 560, 420], [700, 640, 460]] as [number, number, number][]) {
+    g.fillStyle = "rgba(87,64,43,0.85)";
+    g.beginPath(); g.moveTo(x, 1024); g.lineTo(x + w / 2, 1024 - h); g.lineTo(x + w, 1024); g.fill();
+    g.fillStyle = "rgba(231,229,228,0.8)";
+    g.beginPath(); g.moveTo(x + w / 2 - 52, 1024 - h + 108); g.lineTo(x + w / 2, 1024 - h); g.lineTo(x + w / 2 + 52, 1024 - h + 108);
+    g.lineTo(x + w / 2 + 18, 1024 - h + 84); g.lineTo(x + w / 2 - 14, 1024 - h + 96); g.fill();
   }
-  for (let i = 0; i < 30; i++) {
-    g.fillStyle = `rgba(0,0,0,${0.05 + (i % 3) * 0.03})`;
-    g.beginPath(); g.ellipse((i * 307) % 1024, 120 + (i * 173) % 560, 110 + (i % 4) * 30, 30, 0, 0, 7); g.fill();
-  }
+  g.fillStyle = "rgba(255,237,213,0.06)";
+  g.beginPath(); g.moveTo(360, 0); g.lineTo(500, 0); g.lineTo(680, 1024); g.lineTo(450, 1024); g.fill();
 });
-const groundTex = tex(1024, 512, (g) => {
-  g.fillStyle = "#1c3a42"; g.fillRect(0, 0, 1024, 512);
-  for (let i = 0; i < 90; i++) {
-    g.fillStyle = i % 2 ? "rgba(56,189,248,0.28)" : "rgba(8,47,73,0.4)";
-    g.beginPath(); g.ellipse((i * 149) % 1024, (i * 97) % 512, 40 + (i % 5) * 22, 10 + (i % 3) * 6, 0, 0, 7); g.fill();
-  }
+const floorTex = tex(1024, 512, (g) => {
+  g.fillStyle = "#8a6a48"; g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = "rgba(214,178,128,0.55)";
+  g.beginPath(); g.ellipse(512, 270, 470, 110, 0, 0, 7); g.fill();
+  for (let i = 0; i < 42; i++) { g.fillStyle = "rgba(120,90,60,0.5)";
+    g.beginPath(); g.ellipse((i * 173) % 1024, 60 + (i * 97) % 390, 14 + (i % 4) * 7, 6 + (i % 3) * 3, 0, 0, 7); g.fill(); }
 });
-groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(2, 1);
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(2, 1);
 const chipTex = (lines: string[], accent = "#fde047") => tex(640, 320, (g) => {
   g.clearRect(0, 0, 640, 320);
   g.beginPath(); g.roundRect(14, 14, 612, 292, 46);
-  g.fillStyle = "rgba(15,23,42,0.94)"; g.fill();
+  g.fillStyle = "rgba(5,46,22,0.94)"; g.fill();
   g.lineWidth = 12; g.strokeStyle = "#f59e0b"; g.stroke();
   g.textAlign = "center";
   const n = lines.length;
   lines.forEach((ln, i) => {
-    const size = ln.length > 14 ? 48 : ln.length > 11 ? 58 : ln.length > 8 ? 72 : 100;
+    const size = ln.length > 13 ? 52 : ln.length > 10 ? 64 : ln.length > 8 ? 76 : 104;
     g.font = `900 ${size}px Arial`;
     g.fillStyle = i === 0 ? accent : "#ffffff";
-    g.fillText(ln, 320, 160 + (i - (n - 1) / 2) * 100 + size * 0.36);
+    g.fillText(ln, 320, 160 + (i - (n - 1) / 2) * 104 + size * 0.36);
   });
 });
 const iconTex = (kind: "x" | "tick") => tex(320, 320, (g) => {
@@ -126,10 +123,9 @@ const iconTex = (kind: "x" | "tick") => tex(320, 320, (g) => {
   else { g.moveTo(88, 168); g.lineTo(142, 222); g.lineTo(238, 96); }
   g.stroke();
 });
-const M = (color: string, rough = 0.85) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
-const MT = (t: THREE.Texture, rough = 0.9) => new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0 });
-const MB = (color: string, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
-const EM = (color: string, i = 1.4) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: i, roughness: 0.45 });
+const M = (color: string, rough = 0.9) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
+const MT = (t: THREE.Texture, rough = 0.95) => new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0 });
+const EM = (color: string, i = 1.3) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: i, roughness: 0.5 });
 function chip(lines: string[], w: number, accent?: string) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2),
     new THREE.MeshBasicMaterial({ map: chipTex(lines, accent), transparent: true, depthWrite: false }));
@@ -142,643 +138,221 @@ function icon(kind: "x" | "tick", w: number) {
   m.userData.noInk = true; m.renderOrder = 6;
   return m;
 }
-function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, name = "") {
-  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (name) m.name = name;
-  m.userData.base = [x, y, z]; return m;
-}
 
-/* ---------------- props ---------------- */
-function boltMesh(s = 1, color = "#fde047") {
-  const sh = new THREE.Shape();
-  const pts: [number, number][] = [[0.18, 1.6], [-0.28, 0.25], [0.02, 0.25], [-0.34, -1.15], [0.42, 0.02], [0.1, 0.02], [0.5, 1.6]];
-  sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => sh.lineTo(p[0], p[1])); sh.closePath();
-  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: false }), EM(color, 1.9));
-  m.scale.setScalar(s); m.name = "bolt"; m.userData.noInk = true;
-  const glowTex = tex(256, 256, (g) => {
-    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
-    rg.addColorStop(0, "rgba(254,240,138,0.55)"); rg.addColorStop(1, "rgba(254,240,138,0)");
-    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+
+/* ---------- bara asal mountain lion (cougar): lamba jism, lambi dum, koi ayaal nahi ---------- */
+function buildLion() {
+  const g = new THREE.Group(); const B = new Builder();
+  const furM = M("#c19a6b", 1), darkM = M("#2b1d12", 0.95), muzM = M("#efe3d0", 0.95), tipM = M("#4a3421", 1);
+  B.ball(1, furM, 0, 1.5, -0.25, [0.92, 0.88, 1.55]);                    // lamba patla jism
+  B.ball(0.72, furM, 0, 1.58, 0.72, [0.95, 0.95, 0.95]);                 // seena/kandhe
+  B.ball(0.78, furM, 0, 1.52, -1.05, [0.98, 0.92, 0.9]);                 // pichla hissa
+  B.ball(0.5, muzM, 0, 1.12, 0.35, [0.8, 0.62, 1.5]);                    // halka pait
+  g.add(B.done());
+  // lambi dum: peeche curve, kaala sira
+  const tail = new THREE.Group(); tail.position.set(0, 1.72, -1.68); g.add(tail);
+  const TB = new Builder();
+  TB.cyl(0.11, 1.5, furM, 0, -0.55, -0.42, [0.62, 0, 0], 12, 0.085);
+  TB.ball(0.14, tipM, 0, -1.18, -0.88, [1, 1.25, 1]);
+  tail.add(TB.done());
+  const head = new THREE.Group(); head.position.set(0, 2.02, 1.32); g.add(head);
+  const HB = new Builder();
+  HB.ball(0.56, furM, 0, 0, 0, [1, 0.94, 0.98]);                         // gol khopdi
+  HB.ball(0.19, furM, -0.4, 0.46, -0.1, [1, 1, 0.55]); HB.ball(0.19, furM, 0.4, 0.46, -0.1, [1, 1, 0.55]); // chhote gol kaan
+  HB.ball(0.1, tipM, -0.4, 0.5, -0.2); HB.ball(0.1, tipM, 0.4, 0.5, -0.2);
+  HB.ball(0.36, muzM, 0, -0.26, 0.42, [1.0, 0.68, 0.95]);                // safed thoothni
+  HB.ball(0.13, M("#9d4e4e", 0.7), 0, -0.1, 0.76, [1.25, 0.75, 0.7]);    // naak
+  HB.ball(0.09, EM("#d97706", 0.85), -0.25, 0.16, 0.48); HB.ball(0.09, EM("#d97706", 0.85), 0.25, 0.16, 0.48); // amber aankhein
+  HB.ball(0.042, darkM, -0.25, 0.16, 0.56); HB.ball(0.042, darkM, 0.25, 0.16, 0.56);
+  HB.ball(0.025, EM("#ffffff", 0.9), -0.22, 0.21, 0.58); HB.ball(0.025, EM("#ffffff", 0.9), 0.28, 0.21, 0.58);
+  head.add(HB.done());
+  const jaw = new THREE.Group(); jaw.position.set(0, -0.36, 0.24); head.add(jaw);
+  const JB = new Builder();
+  JB.ball(0.3, muzM, 0, -0.08, 0.28, [0.9, 0.5, 0.95]);
+  JB.ball(0.17, M("#7f1d1d", 0.8), 0, 0.03, 0.38, [0.85, 0.38, 0.85]);
+  for (const tx of [-0.17, 0.17]) JB.cyl(0.032, 0.2, M("#fefce8", 0.6), tx, 0.1, 0.5, [Math.PI, 0, 0], 8, 0.005); // bare daant
+  jaw.add(JB.done());
+  const legs: THREE.Group[] = [];
+  for (const [lx, lz] of [[-0.52, 0.78], [0.52, 0.78], [-0.56, -1.08], [0.56, -1.08]] as [number, number][]) {
+    const leg = new THREE.Group(); leg.position.set(lx, 1.28, lz); g.add(leg);
+    const LB = new Builder();
+    LB.cyl(0.2, 1.22, furM, 0, -0.58, 0, [0, 0, 0], 14, 0.24);
+    LB.ball(0.26, furM, 0, -1.2, 0.12, [1, 0.58, 1.3]);                  // bara panja
+    for (let cI = -1; cI <= 1; cI++)
+      LB.cyl(0.032, 0.24, M("#e7e5e4", 0.55), cI * 0.14, -1.26, 0.44, [Math.PI / 2.25, 0, 0], 8, 0.005);
+    leg.add(LB.done()); legs.push(leg);
+  }
+  g.userData = { head, jaw, legs, tail };
+  return g;
+}
+function animLion(lion: THREE.Group, mode: string, F: number) {
+  const t = F / FPS;
+  const { head, jaw, legs, tail } = lion.userData as { head: THREE.Group; jaw: THREE.Group; legs: THREE.Group[]; tail: THREE.Group };
+  const run = mode === "chase" || mode === "leave" || mode === "lunge";
+  const sp = mode === "lunge" ? 8.5 : 11;
+  legs.forEach((leg, i) => {
+    const ph = (i === 0 || i === 3) ? 0 : Math.PI;
+    leg.rotation.x = run ? Math.sin(t * sp + ph) * 0.66
+      : mode === "crouch" ? (i < 2 ? 0.5 : -0.35) + Math.sin(t * 2.2 + i) * 0.03
+      : Math.sin(t * 1.5 + i * 1.7) * 0.045;
   });
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.1 * s, 3.4 * s),
-    new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.5, depthWrite: false }));
-  glow.name = "bolt"; glow.userData.noInk = true; glow.position.z = -0.12;
-  const g = new THREE.Group(); g.add(glow, m); return g;
-}
-function cloudMesh(dark = "#334155", s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.ball(0.62, M(dark, 0.95), -0.65, 0, 0, [1.35, 0.62, 0.7]);
-  B.ball(0.78, M(dark, 0.95), 0.05, 0.16, 0, [1.45, 0.72, 0.75]);
-  B.ball(0.58, M(dark, 0.95), 0.72, -0.02, 0, [1.3, 0.6, 0.7]);
-  B.box(2.15, 0.42, 0.55, M(dark, 0.95), 0.02, -0.22, 0, 0.18);
-  g.add(B.done(false)); g.scale.setScalar(s); g.name = "cloud"; return g;
-}
-function treeMesh(s = 1, leaf = "#166534") {
-  const g = new THREE.Group(); const B = new Builder();
-  B.cyl(0.17, 2.9, M("#5b3a22", 0.95), 0, 1.45, 0, [0, 0, 0.05], 12, 0.11);
-  B.cyl(0.07, 1.5, M("#5b3a22", 0.95), -0.48, 3.05, 0, [0, 0, 0.75], 10, 0.04);
-  B.cyl(0.07, 1.5, M("#5b3a22", 0.95), 0.5, 3.2, 0, [0, 0, -0.8], 10, 0.04);
-  B.cyl(0.06, 1.25, M("#5b3a22", 0.95), 0.05, 3.55, 0, [0, 0, -0.12], 10, 0.035);
-  const greens = [leaf, "#15803d", "#14532d", "#22c55e"];
-  const blobs: [number, number, number][] = [[0, 4.35, 1.05], [-0.85, 3.8, 0.8], [0.88, 3.9, 0.85], [-0.45, 4.75, 0.78], [0.5, 4.8, 0.8], [0, 5.15, 0.72], [-1.05, 4.35, 0.62], [1.1, 4.45, 0.64]];
-  blobs.forEach((b, i) => B.ball(b[2], M(greens[i % 4], 0.95), b[0], b[1], (i % 3 - 1) * 0.14, [1.08, 0.92, 0.72]));
-  g.add(B.done()); g.scale.setScalar(s); g.name = "sway"; return g;
-}
-function carMesh(color = "#2563eb", s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(2.55, 0.62, 0.95, M(color, 0.42), 0, 0.62, 0, 0.16);
-  B.box(1.45, 0.62, 0.88, M(color, 0.42), -0.08, 1.18, 0, 0.18);
-  B.box(2.62, 0.2, 0.98, M("#1e293b", 0.6), 0, 0.3, 0, 0.08);
-  B.box(0.34, 0.2, 0.06, EM("#fef9c3", 1.2), 1.22, 0.68, 0.42, 0.05);
-  B.box(0.3, 0.18, 0.06, EM("#ef4444", 1.0), -1.24, 0.68, 0.42, 0.05);
-  B.box(0.5, 0.09, 0.05, M("#e2e8f0", 0.4), 0.55, 0.82, 0.5, 0.03);
-  g.add(B.done());
-  const win = mesh(new THREE.BoxGeometry(1.22, 0.46, 0.06), EM("#bae6fd", 0.55), -0.08, 1.2, 0.47, "window");
-  g.add(win);
-  for (const wx of [-0.85, 0.88]) {
-    const wheel = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 24), M("#111827", 0.9), wx, 0.34, 0.42);
-    wheel.rotation.x = Math.PI / 2; g.add(wheel);
-    const hub = mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.24, 18), M("#cbd5e1", 0.4), wx, 0.34, 0.43);
-    hub.rotation.x = Math.PI / 2; g.add(hub);
-  }
-  g.scale.setScalar(s); return g;
-}
-function buildingMesh(w = 1.9, h = 4.6, color = "#b45309", door = true) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(w, h, 0.75, M(color, 0.9), 0, h / 2, 0, 0.04);
-  B.box(w + 0.34, 0.3, 0.95, M("#44403c", 0.9), 0, h + 0.14, 0, 0.05);
-  const rows = Math.floor(h / 0.82), cols = Math.max(2, Math.round(w / 0.55));
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    if (door && r === 0 && c === Math.floor(cols / 2)) continue;
-    B.box(0.34, 0.44, 0.06, EM((r + c) % 3 ? "#fde68a" : "#bae6fd", 0.85),
-      -w / 2 + (c + 0.5) * (w / cols), 0.75 + r * 0.82, 0.4, 0.02);
-  }
-  if (door) {
-    B.box(0.66, 1.35, 0.08, M("#292524", 0.8), 0, 0.68, 0.41, 0.03);
-    B.box(0.9, 0.16, 0.3, M("#78716c", 0.9), 0, 0.08, 0.52, 0.03);
-    B.ball(0.055, EM("#fbbf24", 1.2), 0.22, 0.72, 0.47);
-  }
-  g.add(B.done()); return g;
-}
-function bridgeMesh(s = 1, deck = "#78716c") {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(4.6, 0.42, 1.15, M(deck, 0.9), 0, 3.55, 0, 0.05);
-  B.box(4.6, 0.5, 0.18, M("#a8a29e", 0.85), 0, 4.0, 0.5, 0.04);
-  B.box(4.6, 0.14, 1.2, M("#44403c", 0.95), 0, 3.8, 0, 0.02);
-  for (let i = 0; i < 7; i++) B.box(0.09, 0.5, 0.09, M("#d6d3d1", 0.7), -2.05 + i * 0.68, 4.02, 0.52, 0.02);
-  for (const gx of [-1.65, -0.55, 0.55, 1.65]) B.box(0.34, 0.72, 0.95, M("#57534e", 0.8), gx, 3.0, 0, 0.03);
-  for (const px of [-1.85, 1.85]) {
-    B.box(0.55, 2.75, 0.85, M("#a8a29e", 0.92), px, 1.38, 0, 0.05);
-    B.box(0.95, 0.35, 1.05, M("#78716c", 0.92), px, 0.18, 0, 0.04);
-  }
-  // slope banks
-  B.box(1.7, 0.35, 1.0, M("#6b5a44", 0.98), -2.15, 1.15, 0, 0.1, [0, 0, 0.62]);
-  B.box(1.7, 0.35, 1.0, M("#6b5a44", 0.98), 2.15, 1.15, 0, 0.1, [0, 0, -0.62]);
-  g.add(B.done()); g.scale.setScalar(s); return g;
-}
-function tornadoMesh(s = 1) {
-  const g = new THREE.Group();
-  const spin = new THREE.Group(); spin.name = "spin"; g.add(spin);
-  const cols = ["#57534e", "#78716c", "#44403c", "#a8a29e"];
-  for (let i = 0; i < 15; i++) {
-    const q = i / 14, r = 0.18 + Math.pow(q, 1.35) * 1.18;
-    const ring = mesh(new THREE.TorusGeometry(r, 0.085 + q * 0.085, 10, 30), M(cols[i % 4], 0.95),
-      Math.sin(i * 1.7) * 0.14 * q, 0.32 + i * 0.325, 0);
-    ring.rotation.x = Math.PI / 2; ring.scale.z = 0.72; spin.add(ring);
-  }
-  const core = mesh(new THREE.CylinderGeometry(1.28, 0.2, 4.7, 22, 1, true),
-    new THREE.MeshStandardMaterial({ color: "#7a6f63", roughness: 1, transparent: true, opacity: 0.62, side: THREE.DoubleSide }), 0, 2.55, 0);
-  spin.add(core);
-  const cloud = cloudMesh("#3f3a35", 1.55); cloud.position.set(0, 5.15, 0); g.add(cloud);
-  g.scale.setScalar(s); return g;
-}
-function debrisMesh(kind: number, s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  if (kind % 4 === 0) { B.box(1.25, 0.24, 0.12, M("#92400e", 0.95), 0, 0, 0, 0.03, [0, 0, 0.35]);
-    B.box(0.9, 0.18, 0.1, M("#b45309", 0.95), 0.1, 0.22, 0, 0.03, [0, 0, -0.3]); }
-  else if (kind % 4 === 1) { B.box(0.95, 0.62, 0.07, M("#94a3b8", 0.45), 0, 0, 0, 0.03, [0, 0, 0.5]);
-    B.box(0.95, 0.12, 0.08, M("#64748b", 0.5), 0, 0.18, 0.02, 0.02, [0, 0, 0.5]); }
-  else if (kind % 4 === 2) { B.box(0.72, 0.72, 0.05, EM("#bae6fd", 0.5), 0, 0, 0, 0.02, [0, 0, 0.7]); }
-  else { B.cyl(0.07, 1.15, M("#475569", 0.6), 0, -0.25, 0, [0, 0, 0.25], 10);
-    B.box(0.85, 0.55, 0.07, M("#16a34a", 0.7), 0.16, 0.42, 0, 0.04, [0, 0, 0.25]);
-    B.box(0.6, 0.13, 0.08, EM("#ffffff", 0.7), 0.16, 0.42, 0.05, 0.02, [0, 0, 0.25]); }
-  g.add(B.done()); g.scale.setScalar(s); g.name = "debris";
-  g.userData.seed = kind * 1.37; return g;
-}
-function clockMesh(s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.cyl(1.05, 0.18, M("#f8fafc", 0.6), 0, 0, 0, [Math.PI / 2, 0, 0], 36);
-  B.cyl(1.16, 0.12, M("#1e293b", 0.7), 0, 0, -0.05, [Math.PI / 2, 0, 0], 36);
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6;
-    B.box(0.07, i % 3 ? 0.16 : 0.26, 0.05, M("#1e293b", 0.7), Math.sin(a) * 0.86, Math.cos(a) * 0.86, 0.11, 0.02, [0, 0, -a]); }
-  g.add(B.done());
-  const hand = new THREE.Group(); hand.name = "clockHand"; hand.position.z = 0.16;
-  const hm = mesh(new THREE.BoxGeometry(0.09, 0.78, 0.05), EM("#dc2626", 0.9), 0, 0.3, 0);
-  hand.add(hm); g.add(hand);
-  const hand2 = mesh(new THREE.BoxGeometry(0.12, 0.55, 0.05), M("#1e293b", 0.7), 0.16, 0.14, 0.15);
-  hand2.rotation.z = -0.9; g.add(hand2);
-  g.scale.setScalar(s); return g;
-}
-function tentMesh(s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(1.5, 0.1, 1.0, M("#ea580c", 0.9), -0.42, 0.62, 0, 0.04, [0, 0, 0.78]);
-  B.box(1.5, 0.1, 1.0, M("#f97316", 0.9), 0.42, 0.62, 0, 0.04, [0, 0, -0.78]);
-  B.box(0.62, 0.78, 0.06, M("#431407", 0.95), 0, 0.4, 0.52, 0.03);
-  g.add(B.done()); g.scale.setScalar(s); return g;
-}
-function shelterMesh(s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(1.7, 0.16, 1.05, M("#92400e", 0.9), 0, 1.55, 0, 0.04, [0, 0, 0.1]);
-  for (const px of [-0.72, 0.72]) B.cyl(0.07, 1.55, M("#78350f", 0.9), px, 0.78, 0.32, [0, 0, 0], 10);
-  B.box(1.35, 0.12, 0.42, M("#b45309", 0.9), 0, 0.55, 0.1, 0.03);
-  g.add(B.done()); g.scale.setScalar(s); return g;
-}
-function porchMesh(s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(1.55, 1.9, 0.5, M("#d6d3d1", 0.92), 0, 0.95, -0.3, 0.04);
-  B.box(1.85, 0.16, 0.95, M("#7f1d1d", 0.9), 0, 1.95, 0.05, 0.04, [0.16, 0, 0]);
-  for (const px of [-0.78, 0.78]) B.cyl(0.07, 1.85, M("#f5f5f4", 0.85), px, 0.93, 0.42, [0, 0, 0], 10);
-  B.box(0.55, 1.25, 0.07, M("#44403c", 0.85), 0, 0.65, -0.02, 0.03);
-  g.add(B.done()); g.scale.setScalar(s); return g;
-}
-function plumbingMesh() {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(3.9, 5.6, 0.2, M("#cbd5e1", 0.95), 0, 2.7, -0.75, 0.04);
-  B.box(4.6, 0.1, 2.6, M("#94a3b8", 0.95), 0, 0.03, 0.45, 0.03);
-  for (let i = 0; i < 6; i++) B.box(3.9, 0.05, 0.05, M("#94a3b8", 0.9), 0, 0.6 + i * 0.85, -0.63, 0.01);
-  // sink + faucet
-  B.box(1.25, 0.28, 0.7, M("#f8fafc", 0.55), 0.95, 1.55, 0, 0.08);
-  B.cyl(0.09, 1.45, M("#64748b", 0.45), 0.95, 0.75, -0.1, [0, 0, 0], 12);
-  B.cyl(0.07, 0.75, M("#94a3b8", 0.35), 0.95, 2.15, -0.25, [0, 0, 0], 12);
-  B.cyl(0.06, 0.62, M("#94a3b8", 0.35), 0.95, 2.48, 0.02, [Math.PI / 2, 0, 0], 12);
-  B.cyl(0.06, 0.34, M("#94a3b8", 0.35), 0.95, 2.32, 0.3, [0, 0, 0], 12);
-  B.ball(0.13, EM("#38bdf8", 1.1), 0.72, 2.62, -0.25); B.ball(0.13, EM("#ef4444", 1.1), 1.18, 2.62, -0.25);
-  // corded phone on wall
-  B.box(0.62, 0.95, 0.18, M("#1e293b", 0.7), -0.15, 3.35, -0.45, 0.06);
-  B.box(0.42, 0.3, 0.06, EM("#a3e635", 0.8), -0.15, 3.62, -0.34, 0.02);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++)
-    B.ball(0.055, M("#e2e8f0", 0.6), -0.3 + c * 0.15, 3.28 - r * 0.17, -0.34);
-  // outlet + plug + cord
-  B.box(0.55, 0.72, 0.12, M("#f8fafc", 0.6), 1.55, 3.5, -0.55, 0.04);
-  B.box(0.26, 0.34, 0.2, M("#111827", 0.7), 1.55, 3.42, -0.4, 0.04);
-  g.add(B.done());
-  const cordPts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 24; i++) { const q = i / 24;
-    cordPts.push(new THREE.Vector3(-0.15 + Math.sin(q * 22) * 0.13, 2.9 - q * 1.15, -0.32)); }
-  const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cordPts), 48, 0.028, 6), M("#111827", 0.8));
-  g.add(cord);
-  const zap = boltMesh(0.42, "#facc15"); zap.position.set(1.55, 3.95, -0.2); g.add(zap);
-  return g;
-}
-function sectionMesh(highlight = 0) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(3.1, 4.9, 0.35, M("#d6d3d1", 0.95), 0, 2.45, -0.35, 0.05);
-  B.box(3.45, 0.35, 0.7, M("#57534e", 0.9), 0, 5.05, -0.2, 0.05);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
-    const idx = r * 2 + c, hot = idx === highlight;
-    B.box(1.28, 1.32, 0.1, hot ? EM("#fde047", 0.95) : M(r === 0 ? "#a8a29e" : "#e7e5e4", 0.92),
-      -0.72 + c * 1.44, 0.95 + r * 1.52, -0.12, 0.03);
-    if (!hot) B.box(0.5, 0.62, 0.06, EM("#bae6fd", 0.65), -0.72 + c * 1.44, 1.1 + r * 1.52, -0.05, 0.02);
-  }
-  g.add(B.done()); return g;
-}
-function ditchMesh() {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(4.4, 0.5, 1.5, M("#57534e", 0.98), 0, 1.28, -0.95, 0.08); // road behind
-  for (let i = 0; i < 5; i++) B.box(0.55, 0.09, 0.16, EM("#fde047", 0.7), -1.8 + i * 0.9, 1.56, -0.95, 0.02);
-  B.box(4.4, 0.85, 0.9, M("#6b5a44", 0.98), 0, 0.42, -0.55, 0.12, [0.5, 0, 0]);
-  B.box(4.4, 0.32, 1.25, M("#4a3b2a", 0.98), 0, 0.1, 0.35, 0.1);
-  B.box(4.4, 0.7, 0.8, M("#7a6a50", 0.98), 0, 0.3, 1.05, 0.12, [-0.55, 0, 0]);
-  for (let i = 0; i < 16; i++) B.cyl(0.025, 0.42, M(i % 2 ? "#65a30d" : "#4d7c0f", 0.95),
-    -2.05 + (i * 0.27) % 4.2, 0.78, -0.35 + (i % 3) * 0.3, [0, 0, (i % 5 - 2) * 0.22], 6);
-  g.add(B.done()); return g;
-}
-function seatbeltMesh() {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(1.55, 2.15, 0.42, M("#334155", 0.92), 0, 1.75, -0.35, 0.16);
-  B.box(1.35, 0.5, 0.75, M("#475569", 0.92), 0, 0.62, 0, 0.14);
-  B.box(0.85, 0.55, 0.4, M("#1e293b", 0.92), 0, 3.05, -0.35, 0.14);
-  B.box(0.34, 2.5, 0.1, M("#dc2626", 0.75), 0.08, 1.85, 0.02, 0.04, [0, 0, 0.62]);
-  B.box(0.5, 0.42, 0.16, M("#cbd5e1", 0.4), -0.48, 0.95, 0.12, 0.05);
-  B.box(0.26, 0.2, 0.08, EM("#fbbf24", 1.0), -0.48, 0.95, 0.22, 0.03);
-  g.add(B.done()); return g;
-}
-function rootsMesh() {
-  const g = new THREE.Group();
-  const tree = treeMesh(0.92); tree.position.set(0.55, 1.15, -0.7); g.add(tree);
-  const B = new Builder();
-  B.box(4.3, 1.25, 0.5, M("#4a3220", 0.98), 0, 0.55, -0.55, 0.05);
-  B.box(4.3, 0.22, 0.9, M("#2f6b2f", 0.98), 0, 1.24, -0.4, 0.05);
-  g.add(B.done());
-  for (let i = 0; i < 6; i++) {
-    const pts: THREE.Vector3[] = [];
-    for (let k = 0; k <= 8; k++) { const q = k / 8;
-      pts.push(new THREE.Vector3(0.55 + (i - 2.5) * 0.62 * q + Math.sin(q * 5 + i) * 0.09, 1.18 - q * (0.55 + (i % 3) * 0.2), -0.22)); }
-    const root = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.045, 6), EM("#facc15", 1.15));
-    root.name = "glowPulse"; g.add(root);
-  }
-  const bolt = boltMesh(0.95); bolt.position.set(0.62, 4.7, -0.35); g.add(bolt);
-  return g;
-}
-function rangeMesh() {
-  const g = new THREE.Group();
-  const tree = treeMesh(0.95); tree.position.set(1.05, 0, -0.85); g.add(tree);
-  const cloud = cloudMesh("#2f4356", 1.35); cloud.position.set(0.35, 5.55, -1.0); g.add(cloud);
-  const ring = mesh(new THREE.TorusGeometry(1.85, 0.055, 8, 64), EM("#facc15", 1.3), 0, 0.06, 0.1, "glowPulse");
-  ring.rotation.x = Math.PI / 2; ring.scale.y = 0.55; g.add(ring);
-  for (let i = 0; i < 3; i++) {
-    const arc = mesh(new THREE.TorusGeometry(0.55 + i * 0.42, 0.045, 8, 32, Math.PI * 0.85), EM("#fde047", 1.4), 0.3, 4.55, -0.4, "glowPulse");
-    arc.rotation.z = Math.PI * 1.08; g.add(arc);
-  }
-  return g;
+  lion.position.y += run ? Math.abs(Math.sin(t * sp)) * 0.1 : Math.sin(t * 2.0) * 0.018;
+  head.rotation.x = mode === "roar" || mode === "fight" ? -0.24 + Math.sin(t * 6) * 0.06
+    : mode === "crouch" ? 0.3 : Math.sin(t * (run ? sp : 1.9)) * 0.055;
+  head.rotation.z = mode === "listen" ? Math.sin(t * 1.6) * 0.13 : Math.sin(t * 2.2) * 0.03;
+  jaw.rotation.x = mode === "roar" || mode === "fight" || mode === "lunge"
+    ? 0.34 + Math.max(0, Math.sin(t * 5.4)) * 0.3 : 0.04 + Math.max(0, Math.sin(t * 1.8)) * 0.05;
+  tail.rotation.y = Math.sin(t * (mode === "crouch" ? 4.6 : 2.4)) * (mode === "crouch" ? 0.4 : 0.22); // dum hilna = tension
+  if (mode === "rear") { legs[0].rotation.x = -0.95 + Math.sin(t * 6.5) * 0.3; legs[1].rotation.x = -0.95 + Math.cos(t * 6.5) * 0.3; }
 }
 
 
-/* ---------------- flood props ---------------- */
-function waterMesh(w = 4.6, h = 0.55, color = "#0e7490", y = 0) {
-  const g = new THREE.Group();
-  const body = mesh(new THREE.BoxGeometry(w, h, 1.5),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.25, transparent: true, opacity: 0.88 }), 0, y + h / 2, 0);
-  body.name = "waterBody"; g.add(body);
-  for (let i = 0; i < 7; i++) {
-    const wave = mesh(new THREE.TorusGeometry(0.34, 0.045, 8, 20, Math.PI), EM("#a5f3fc", 0.75),
-      -w / 2 + 0.4 + i * (w - 0.8) / 6, y + h + 0.02, 0.55, "wave");
-    wave.userData.seed = i * 1.31; g.add(wave);
+/* ---------- pathar set kinaron par, darmiyan saaf ---------- */
+function buildRocks() {
+  const g = new THREE.Group(); const B = new Builder();
+  for (const [x, z, sc] of [[-2.6, -2.0, 1.0], [2.65, -2.0, 1.1], [-2.75, -0.9, 0.55], [2.8, -0.85, 0.6]] as [number, number, number][]) {
+    B.ball(0.62 * sc, M("#78716c", 1), x, 0.3 * sc, z, [1.3, 0.72, 1]);
+    B.ball(0.42 * sc, M("#a8a29e", 1), x + (x < 0 ? 0.4 : -0.4), 0.42 * sc, z + 0.12, [1.15, 0.7, 1]);
   }
-  for (let i = 0; i < 5; i++) {
-    const foam = mesh(new THREE.SphereGeometry(0.09, 12, 8), EM("#ecfeff", 0.7),
-      -w / 2 + 0.6 + i * (w - 1.2) / 4, y + h + 0.03, 0.72, "wave");
-    foam.scale.set(1.8, 0.5, 0.7); foam.userData.seed = i * 2.17; g.add(foam);
+  // jhaadi kinare par (hook scene aankhein yahin se)
+  for (const x of [-2.45, 2.5]) {
+    B.ball(0.5, M("#4d7c0f", 1), x, 0.42, -1.55, [1.3, 0.8, 1]);
+    B.ball(0.36, M("#65a30d", 1), x + (x < 0 ? 0.35 : -0.35), 0.55, -1.45, [1.2, 0.8, 1]);
   }
+  g.add(B.done());
   return g;
 }
-function rulerMesh(label: string, s = 1) {
+function buildRockLocal() {
   const g = new THREE.Group(); const B = new Builder();
-  B.box(0.62, 3.1, 0.14, M("#fbbf24", 0.6), 0, 1.55, 0, 0.03);
-  for (let i = 0; i < 9; i++) B.box(i % 3 === 0 ? 0.34 : 0.2, 0.05, 0.05, M("#111827", 0.7), -0.12, 0.35 + i * 0.32, 0.1, 0.01);
+  B.ball(0.3, M("#78716c", 1), 0, 0, 0, [1.25, 0.85, 1]);
+  B.ball(0.19, M("#a8a29e", 1), 0.14, 0.13, 0.08, [1.1, 0.8, 1]);
   g.add(B.done());
-  const c = chip([label], 1.55, "#fca5a5"); c.position.set(0, 3.55, 0.15); g.add(c);
-  g.scale.setScalar(s); return g;
-}
-function roadMesh(w = 4.6) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(w, 0.16, 1.7, M("#334155", 0.95), 0, 0.08, 0, 0.03);
-  for (let i = 0; i < 5; i++) B.box(0.55, 0.05, 0.16, EM("#fde047", 0.75), -w / 2 + 0.55 + i * (w - 1.1) / 4, 0.18, 0.25, 0.02);
-  g.add(B.done()); return g;
-}
-function suvMesh(color = "#b91c1c", s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(2.75, 0.85, 1.0, M(color, 0.42), 0, 0.78, 0, 0.14);
-  B.box(2.15, 0.8, 0.94, M(color, 0.42), -0.12, 1.55, 0, 0.14);
-  B.box(2.85, 0.22, 1.02, M("#1e293b", 0.6), 0, 0.34, 0, 0.07);
-  B.box(0.34, 0.22, 0.06, EM("#fef9c3", 1.2), 1.32, 0.85, 0.46, 0.05);
-  B.box(0.3, 0.2, 0.06, EM("#ef4444", 1.0), -1.34, 0.88, 0.46, 0.05);
-  g.add(B.done());
-  const win = mesh(new THREE.BoxGeometry(1.85, 0.55, 0.06), EM("#bae6fd", 0.55), -0.12, 1.58, 0.5);
-  g.add(win);
-  for (const wx of [-0.92, 0.95]) {
-    const wheel = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.24, 24), M("#111827", 0.9), wx, 0.4, 0.45);
-    wheel.rotation.x = Math.PI / 2; g.add(wheel);
-    const hub = mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 18), M("#cbd5e1", 0.4), wx, 0.4, 0.46);
-    hub.rotation.x = Math.PI / 2; g.add(hub);
-  }
-  g.scale.setScalar(s); return g;
-}
-function barrierMesh(s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  for (let i = 0; i < 6; i++) B.box(0.52, 0.42, 0.14, M(i % 2 ? "#f8fafc" : "#dc2626", 0.65), -1.3 + i * 0.52, 1.55, 0, 0.03, [0, 0, i % 2 ? 0.0 : 0.0]);
-  B.box(3.3, 0.12, 0.1, M("#475569", 0.6), 0, 1.32, -0.05, 0.02);
-  for (const px of [-1.35, 1.35]) { B.cyl(0.07, 1.5, M("#64748b", 0.55), px, 0.75, 0, [0, 0, 0], 10);
-    B.box(0.62, 0.18, 0.5, M("#334155", 0.8), px, 0.09, 0, 0.04); }
-  B.box(0.5, 0.5, 0.12, EM("#f59e0b", 1.1), 0, 2.05, 0, 0.05);
-  g.add(B.done()); g.scale.setScalar(s); return g;
-}
-function uturnMesh(s = 1) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.cyl(0.08, 2.6, M("#64748b", 0.55), 0, 1.3, 0, [0, 0, 0], 12);
-  B.box(1.7, 1.7, 0.12, M("#f8fafc", 0.6), 0, 3.35, 0, 0.08);
-  g.add(B.done());
-  const arc = mesh(new THREE.TorusGeometry(0.52, 0.11, 10, 32, Math.PI * 1.35), EM("#16a34a", 1.0), 0, 3.42, 0.12, "glowPulse");
-  arc.rotation.z = Math.PI * 0.82; g.add(arc);
-  const head = mesh(new THREE.ConeGeometry(0.3, 0.55, 4), EM("#16a34a", 1.0), -0.52, 3.0, 0.12, "glowPulse");
-  head.rotation.z = Math.PI; g.add(head);
-  g.scale.setScalar(s); return g;
-}
-function crossSectionMesh(hole = false) {
-  const g = new THREE.Group(); const B = new Builder();
-  B.box(4.3, 0.55, 0.7, M("#6b5a44", 0.98), 0, 0.28, 0, 0.04);           // mitti neeche
-  B.box(4.3, 0.5, 0.7, M("#8a7355", 0.98), 0, 0.8, 0, 0.04);
-  if (hole) {
-    B.box(1.55, 0.42, 0.72, M("#334155", 0.95), -1.35, 1.26, 0, 0.03); // sadak tukra left
-    B.box(1.25, 0.42, 0.72, M("#334155", 0.95), 1.5, 1.26, 0, 0.03);   // sadak tukra right
-    B.box(1.5, 0.95, 0.66, M("#0b1220", 1), 0.05, 0.85, 0.02, 0.06);    // gaddha andhera
-    for (let i = 0; i < 6; i++) B.ball(0.14, M("#57534e", 0.98), -0.55 + i * 0.24, 0.42 + (i % 2) * 0.16, 0.3);
-  } else {
-    B.box(4.3, 0.42, 0.72, M("#334155", 0.95), 0, 1.26, 0, 0.03);
-    for (let i = 0; i < 5; i++) B.box(0.5, 0.06, 0.1, EM("#fde047", 0.7), -1.7 + i * 0.85, 1.5, 0.3, 0.02);
-  }
-  g.add(B.done());
-  const w = waterMesh(4.3, 0.85, "#155e75", 1.47); w.position.z = 0.1; g.add(w);
-  const c = chip(hole ? ["HOLE", "HIDING"] : ["ROAD?", "CAN'T SEE"], 1.9, "#fca5a5");
-  c.position.set(0.55, 3.35, 0.3); g.add(c);
   return g;
 }
-function hillMesh(s = 1) {
+function buildStickLocal() {
   const g = new THREE.Group(); const B = new Builder();
-  B.ball(2.2, M("#166534", 0.98), 0.9, -0.55, -0.5, [1.35, 0.85, 0.7]);
-  B.ball(1.6, M("#15803d", 0.98), 1.35, 0.15, -0.35, [1.25, 0.8, 0.65]);
-  B.box(2.6, 0.22, 0.9, M("#475569", 0.95), 0.55, 0.95, 0.05, 0.06, [0, 0, 0.42]);
-  for (let i = 0; i < 4; i++) B.box(0.34, 0.06, 0.14, EM("#fde047", 0.75), -0.25 + i * 0.55, 0.62 + i * 0.24, 0.42, 0.02, [0, 0, 0.42]);
-  g.add(B.done()); g.scale.setScalar(s); return g;
+  B.cyl(0.04, 1.3, M("#54381f", 1), 0, 0.5, 0, [0, 0, 0.22], 10, 0.022);
+  g.add(B.done());
+  return g;
 }
-
-function buildProp(kind: string): THREE.Group {
-  const g = new THREE.Group();
-  const add = (o: THREE.Object3D, x = 0, y = 0, z = -0.7) => { o.position.set(x, y, z); g.add(o); return o; };
-  switch (kind) {
-    case "tree": { add(treeMesh(1.02), 0.95, 0, -0.85); add(cloudMesh("#2f4356", 1.4), 0.2, 5.7, -1.1);
-      const b = boltMesh(1.0); add(b, -0.55, 4.55, -0.5); break; }
-    case "treeRain": { add(treeMesh(1.02), 0.95, 0, -0.85); add(cloudMesh("#3b556e", 1.35), 0.15, 5.7, -1.1); break; }
-    case "boltTree": { add(treeMesh(1.0), 0.95, 0, -0.85); add(cloudMesh("#24384c", 1.45), 0.25, 5.75, -1.1);
-      const b = boltMesh(1.25); add(b, 0.85, 4.35, -0.35); break; }
-    case "range": add(rangeMesh(), 0, 0, -0.2); break;
-    case "distant": { const sun = mesh(new THREE.SphereGeometry(0.5, 24, 18), EM("#fde047", 1.6), -1.55, 4.9, -1.2, "glowPulse"); g.add(sun);
-      add(cloudMesh("#2f4356", 1.25), 1.35, 5.35, -1.15); add(treeMesh(0.62), 1.55, 0, -1.0);
-      const b = boltMesh(0.95); add(b, 0.62, 3.85, -0.45); break; }
-    case "sideJump": { add(treeMesh(1.0), 1.05, 0, -0.85); const b = boltMesh(1.15); add(b, 1.0, 4.4, -0.4);
-      const arc = boltMesh(0.55, "#fef08a"); arc.rotation.z = 1.25; add(arc, 0.05, 2.75, -0.15); break; }
-    case "roots": add(rootsMesh(), 0, 0, -0.15); break;
-    case "field": { add(treeMesh(0.8), 1.45, 0, -1.0); add(treeMesh(0.62), -1.7, 0, -1.15);
-      add(cloudMesh("#24384c", 1.5), 0, 5.75, -1.15);
-      const b1 = boltMesh(0.95); add(b1, -1.15, 4.2, -0.6); const b2 = boltMesh(0.8); add(b2, 1.35, 4.35, -0.6);
-      const b3 = boltMesh(0.65); add(b3, 0.15, 4.5, -0.75); break; }
-    case "car": { const c = carMesh("#2563eb", 1.18); c.name = "carShake"; add(c, 0.75, 0.05, -0.55);
-      add(cloudMesh("#2f4356", 1.25), 0.3, 5.6, -1.1); break; }
-    case "carRed": { const c = carMesh("#dc2626", 1.18); c.name = "carShake"; add(c, 0.75, 0.05, -0.55); break; }
-    case "building": { add(buildingMesh(2.0, 4.7, "#b45309"), 1.05, 0, -0.9);
-      add(treeMesh(0.55), -1.85, 0, -1.1); add(cloudMesh("#3b556e", 1.2), -0.4, 5.7, -1.15); break; }
-    case "buildingGlow": { const b = buildingMesh(2.15, 4.9, "#92400e"); b.name = "glowPulse"; add(b, 0.95, 0, -0.9); break; }
-    case "treeBuilding": { add(treeMesh(0.85), -1.65, 0, -1.0); add(buildingMesh(1.85, 4.5, "#b45309"), 1.25, 0, -0.9);
-      add(cloudMesh("#2f4356", 1.3), 0, 5.7, -1.15); const b = boltMesh(0.8); add(b, -1.5, 4.15, -0.6); break; }
-    case "tent3": { add(tentMesh(0.92), -0.42, 0, -0.55); add(shelterMesh(0.92), 0.78, 0, -0.7); add(porchMesh(0.88), 1.82, 0, -0.8);
-      for (const x of [-0.42, 0.78, 1.82]) { const xi = icon("x", 0.62); add(xi, x, 2.35, -0.1); } break; }
-    case "plumbing": add(plumbingMesh(), 0.35, 0, -0.35); break;
-    case "clock": { const B = new Builder(); B.box(4.0, 5.6, 0.2, M("#e7e5e4", 0.95), 0, 2.7, -0.95, 0.04);
-      B.box(4.6, 0.1, 2.6, M("#a8a29e", 0.95), 0, 0.03, 0.45, 0.03);
-      B.box(1.1, 1.6, 0.1, EM("#334155", 0.5), -1.35, 3.9, -0.82, 0.03); g.add(B.done());
-      add(clockMesh(1.25), 0.85, 3.35, -0.45);
-      const c = chip(["30:00"], 1.7, "#fca5a5"); add(c, 0.85, 1.55, -0.2); break; }
-    case "clockReset": { const B = new Builder(); B.box(4.0, 5.6, 0.2, M("#e7e5e4", 0.95), 0, 2.7, -0.95, 0.04);
-      B.box(4.6, 0.1, 2.6, M("#a8a29e", 0.95), 0, 0.03, 0.45, 0.03); g.add(B.done());
-      add(clockMesh(1.25), 0.85, 3.35, -0.45); add(cloudMesh("#24384c", 1.0), -1.25, 5.35, -0.7);
-      const b = boltMesh(0.6); add(b, -1.2, 4.15, -0.35);
-      const c = chip(["BACK TO", "30:00"], 1.9, "#fca5a5"); add(c, 0.85, 1.5, -0.2); break; }
-    case "board": { add(buildingMesh(2.3, 4.4, "#92400e"), 0.85, 0, -1.0);
-      const c2 = chip(["GO INDOORS"], 2.6, "#a3e635"); add(c2, 0.55, 3.55, -0.25); break; }
-    case "recap": { const labels = [["HEAR", "THUNDER"], ["GET", "INSIDE"], ["WAIT", "30 MIN"]];
-      labels.forEach((l, i) => { const c = chip(l, 1.38, i === 1 ? "#a3e635" : "#fde047");
-        c.name = "recapChip"; c.userData.idx = i; add(c, -1.28 + i * 1.28, 3.85, -0.3); });
-      add(buildingMesh(1.5, 3.4, "#b45309"), 1.35, 0, -1.0); add(treeMesh(0.55), -1.8, 0, -1.05); break; }
-    case "tornadoBridge": { add(tornadoMesh(1.02), 1.25, 0, -1.25); add(bridgeMesh(0.92), -0.55, 0, -0.75); break; }
-    case "bridge": { add(bridgeMesh(1.02), 0.35, 0, -0.8); add(cloudMesh("#3f3a35", 1.4), 0.2, 5.75, -1.15); break; }
-    case "bridgeX": { add(bridgeMesh(1.02), 0.35, 0, -0.8); const xi = icon("x", 1.7); add(xi, 0.45, 2.35, -0.05);
-      add(tornadoMesh(0.62), -1.75, 0, -1.3); break; }
-    case "slope": { add(bridgeMesh(1.05), 0.55, 0, -0.85); add(tornadoMesh(0.72), 1.85, 0, -1.35); break; }
-    case "debrisTarget": { add(bridgeMesh(0.95), 0.75, 0, -1.0);
-      const ring = mesh(new THREE.TorusGeometry(1.05, 0.05, 8, 48), EM("#ef4444", 1.3), -0.95, 2.0, 0.15, "glowPulse"); g.add(ring);
-      for (let i = 0; i < 4; i++) { const d = debrisMesh(i, 0.72); d.position.set(-1.9 + i * 1.25, 3.6 - (i % 2) * 1.5, -0.25); g.add(d); } break; }
-    case "debris4": { for (let i = 0; i < 4; i++) { const d = debrisMesh(i, 1.05);
-        d.position.set(-1.55 + (i % 2) * 2.5, 4.15 - Math.floor(i / 2) * 1.85, -0.45); g.add(d); }
-      add(cloudMesh("#3f3a35", 1.35), 0.2, 5.8, -1.15); break; }
-    case "calendar": { add(bridgeMesh(0.85), 0.9, 0, -1.15); add(tornadoMesh(0.8), -1.65, 0, -1.3);
-      const cal = chip(["3"], 1.15, "#fca5a5"); add(cal, 0.55, 3.55, -0.2); break; }
-    case "threeBridges": { for (let i = 0; i < 3; i++) { add(bridgeMesh(0.52), -1.45 + i * 1.48, 0.55, -0.85);
-        const lamp = mesh(new THREE.SphereGeometry(0.17, 16, 12), EM("#fbbf24", 1.5), -1.45 + i * 1.48, 3.15, -0.35, "lamp");
-        lamp.userData.idx = i; g.add(lamp); }
-      add(cloudMesh("#3f3a35", 1.35), 0.2, 5.75, -1.15); break; }
-    case "carQueue": { add(bridgeMesh(0.95), 0.55, 0.55, -1.05);
-      const c1 = carMesh("#2563eb", 0.92); add(c1, 1.15, 0, -0.45);
-      const c2 = carMesh("#eab308", 0.92); add(c2, -0.85, 0, -0.35);
-      const c3 = carMesh("#dc2626", 0.8); add(c3, -1.95, 0, -0.75); break; }
-    case "warning": { const c = chip(["!"], 1.05, "#fca5a5"); c.name = "glowPulse"; add(c, 0.35, 3.95, -0.3);
-      add(tornadoMesh(0.85), 1.65, 0, -1.3); add(bridgeMesh(0.7), -1.35, 0, -1.0); break; }
-    case "bridgeBuilding": { add(bridgeMesh(0.72), -1.55, 0, -1.05); add(buildingMesh(1.95, 4.7, "#78716c"), 1.2, 0, -0.9); break; }
-    case "section": add(sectionMesh(0), 0.75, 0, -0.75); break;
-    case "rooms": { const labels = [["BATH", "ROOM"], ["CLOSET"], ["HALL", "WAY"]];
-      labels.forEach((l, i) => { const c = chip(l, 1.38, "#a3e635"); c.name = "recapChip"; c.userData.idx = i;
-        add(c, -1.28 + i * 1.28, 4.05, -0.3); });
-      add(sectionMesh(1), 0.75, -0.35, -1.0); break; }
-    case "roomCover": { const B = new Builder(); B.box(4.0, 5.4, 0.2, M("#d6d3d1", 0.95), 0, 2.6, -0.95, 0.04);
-      B.box(4.6, 0.1, 2.6, M("#a8a29e", 0.95), 0, 0.03, 0.45, 0.03);
-      B.box(1.7, 2.5, 0.12, M("#a8a29e", 0.95), 1.25, 1.55, -0.8, 0.04); g.add(B.done());
-      const blanket = mesh(new THREE.BoxGeometry(1.35, 0.72, 0.22), M("#0f766e", 0.95), -0.85, 0.6, 0.66, "bob");
-      blanket.rotation.z = 0.1; g.add(blanket); break; }
-    case "seatbelt": { add(seatbeltMesh(), 1.0, 0, -0.65); const c = chip(["CLICK!"], 1.7, "#a3e635"); add(c, 0.95, 4.35, -0.2); break; }
-    case "carDebris": { const c = carMesh("#2563eb", 1.25); c.name = "carShake"; add(c, 0.7, 0.05, -0.55);
-      for (let i = 0; i < 3; i++) { const d = debrisMesh(i + 1, 0.66); d.position.set(-1.6 + i * 1.5, 3.5 - (i % 2), -0.2); g.add(d); } break; }
-    case "ditch": { add(ditchMesh(), 0.25, 0, -0.35); add(tornadoMesh(0.66), 1.85, 0.7, -1.45); break; }
-    case "road": { const B = new Builder(); B.box(4.6, 0.18, 1.5, M("#44403c", 0.98), 0, 0.12, -0.55, 0.04);
-      for (let i = 0; i < 5; i++) B.box(0.55, 0.06, 0.16, EM("#fde047", 0.8), -1.85 + i * 0.92, 0.24, -0.55, 0.02);
-      g.add(B.done());
-      const c1 = carMesh("#16a34a", 0.85); c1.name = "drive"; add(c1, 0.9, 0.18, -0.7);
-      const c2 = carMesh("#eab308", 0.78); c2.name = "drive2"; add(c2, -0.9, 0.18, -0.95);
-      add(bridgeMesh(0.62), 1.65, 0.35, -1.25); break; }
-    case "buildingFirst": { add(bridgeMesh(0.48), -1.65, 0, -0.95);
-      const c = carMesh("#dc2626", 0.62); add(c, -1.55, 0, -0.35);
-      add(buildingMesh(2.05, 4.9, "#78716c"), 1.05, 0, -0.9);
-      break; }
-    case "stormFar": { add(tornadoMesh(0.58), 1.8, 0, -1.4); add(bridgeMesh(0.66), -1.45, 0, -1.05);
-      add(buildingMesh(1.35, 3.3, "#78716c"), 0.95, 0, -1.05); break; }
-    case "grass": { add(treeMesh(0.6), 1.75, 0, -1.05); add(cloudMesh("#2f4356", 1.35), 0.2, 5.7, -1.15);
-      const b = boltMesh(0.8); add(b, 1.55, 4.2, -0.6); break; }
-    case "ruler": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.5), 0.35, 0.16, -0.45);
-      add(rulerMesh("6 INCH", 1.0), 1.15, 0.1, -0.25); add(cloudMesh("#164e63", 1.3), 0.2, 5.7, -1.15); break; }
-    case "puddle": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(3.4, 0.34, "#0891b2"), 0.75, 0.16, -0.4);
-      const c = chip(["NOT A", "PLAYGROUND"], 2.0, "#fca5a5"); add(c, 0.85, 3.3, -0.2);
-      add(cloudMesh("#164e63", 1.25), 0.2, 5.7, -1.15); break; }
-    case "calmWater": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.42, "#22d3ee"), 0.35, 0.16, -0.45);
-      const sun = mesh(new THREE.SphereGeometry(0.42, 24, 18), EM("#fde047", 1.5), 1.75, 5.0, -1.2, "glowPulse"); g.add(sun); break; }
-    case "trapWater": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.72, "#155e75"), 0.35, 0.16, -0.45);
-      add(rulerMesh("6 INCH", 0.9), 1.35, 0.1, -0.3); add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.75, -1.15); break; }
-    case "knock": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.62, "#0e7490"), 0.35, 0.16, -0.45);
-      add(rulerMesh("6 INCH", 1.05), 1.3, 0.1, -0.25); add(cloudMesh("#0f3d4a", 1.35), 0.1, 5.75, -1.15); break; }
-    case "carFloat": { add(roadMesh(), 0.35, 0, -0.7);
-      const c = carMesh("#2563eb", 1.22); c.name = "floaty"; add(c, 0.6, 0.42, -0.55);
-      add(waterMesh(4.6, 0.85, "#0e7490"), 0.35, 0.16, -0.3);
-      add(rulerMesh("12 INCH", 1.0), -1.32, 0.1, -0.3); add(cloudMesh("#0f3d4a", 1.35), 0.2, 5.75, -1.15); break; }
-    case "suvFloat": { add(roadMesh(), 0.35, 0, -0.7);
-      const c = suvMesh("#b91c1c", 1.12); c.name = "floaty"; add(c, 0.5, 0.5, -0.55);
-      add(waterMesh(4.6, 1.15, "#155e75"), 0.35, 0.16, -0.3);
-      add(rulerMesh("24 INCH", 1.05), -1.35, 0.1, -0.3); add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.8, -1.15); break; }
-    case "darkWater": { add(waterMesh(4.8, 1.5, "#083344"), 0.35, 0.1, -0.5);
-      const c = chip(["WHAT'S", "UNDERNEATH?"], 2.2, "#fde047"); add(c, 0.7, 3.6, -0.2);
-      add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.8, -1.15); break; }
-    case "crossSection": { add(crossSectionMesh(false), 0.55, 0.15, -0.6); break; }
-    case "crossHole": { add(crossSectionMesh(true), 0.55, 0.15, -0.6); break; }
-    case "holeStep": { add(crossSectionMesh(true), 0.75, 0.15, -0.75);
-      add(waterMesh(4.4, 0.55, "#0e7490"), 0.35, 0.9, -0.25); break; }
-    case "feetTires": { add(roadMesh(), 0.35, 0, -0.6); add(waterMesh(4.6, 0.6, "#0e7490"), 0.35, 0.16, -0.4);
-      const tire = mesh(new THREE.TorusGeometry(0.72, 0.3, 14, 32), M("#111827", 0.9), 1.25, 1.55, -0.35, "bob"); g.add(tire);
-      const hub = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.2, 20), M("#cbd5e1", 0.4), 1.25, 1.55, -0.3, "bob");
-      hub.rotation.x = Math.PI / 2; g.add(hub);
-      const c = chip(["FEET X", "TIRES X"], 2.0, "#fca5a5"); add(c, 1.15, 3.55, -0.2); break; }
-    case "uturn": { add(roadMesh(), 0.35, 0, -0.6); add(uturnMesh(1.05), 1.05, 0, -0.55);
-      add(waterMesh(2.6, 0.45, "#0e7490"), -1.55, 0.16, -0.45); break; }
-    case "movingWater": { add(roadMesh(), 0.35, 0, -0.6); add(waterMesh(4.6, 0.95, "#155e75"), 0.35, 0.16, -0.4);
-      add(barrierMesh(0.85), 1.35, 0.55, -0.75); add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.8, -1.15); break; }
-    case "barrier": { add(roadMesh(), 0.35, 0, -0.6); add(barrierMesh(1.12), 0.85, 0.1, -0.55);
-      add(waterMesh(4.6, 0.7, "#0e7490"), 0.35, 0.16, -0.25);
-      const c = carMesh("#eab308", 0.8); c.name = "carShake"; add(c, -1.75, 0.18, -0.95); break; }
-    case "hill": { add(hillMesh(1.05), 0.75, 0, -0.7); add(waterMesh(3.0, 0.5, "#0e7490"), -1.35, 0.05, -0.4);
-      const sun = mesh(new THREE.SphereGeometry(0.42, 24, 18), EM("#fde047", 1.5), -1.6, 5.1, -1.2, "glowPulse"); g.add(sun); break; }
-    case "shortcut": { add(roadMesh(), 0.35, 0, -0.65);
-      const c = carMesh("#ea580c", 1.05); c.name = "floaty"; add(c, 0.7, 0.35, -0.6);
-      add(waterMesh(4.6, 0.95, "#155e75"), 0.35, 0.16, -0.3);
-      const sign = chip(["SHORT", "CUT ->"], 1.7, "#fca5a5"); sign.rotation.z = -0.18; add(sign, 1.3, 3.0, -0.25); break; }
-    case "recapBoards": { add(roadMesh(), 0.35, 0, -0.6); add(waterMesh(4.6, 0.55, "#0e7490"), 0.35, 0.16, -0.4);
-      const b1 = chip(["6", "DOWN"], 1.5, "#fca5a5"); b1.name = "recapChip"; b1.userData.idx = 0; add(b1, 0.05, 3.7, -0.25);
-      const b2 = chip(["12", "CAR GONE"], 1.7, "#fde047"); b2.name = "recapChip"; b2.userData.idx = 1; add(b2, 1.45, 3.7, -0.25);
-      const b3 = chip(["24", "SUV GONE"], 1.7, "#fca5a5"); b3.name = "recapChip"; b3.userData.idx = 2; add(b3, 0.75, 2.25, -0.25); break; }
-    case "rulerCar": { add(roadMesh(), 0.35, 0, -0.65); add(rulerMesh("6 / 12", 1.0), -0.15, 0.1, -0.3);
-      const c = carMesh("#2563eb", 0.95); c.name = "floaty"; add(c, 1.1, 0.35, -0.6);
-      add(waterMesh(4.6, 0.7, "#0e7490"), 0.35, 0.16, -0.3); break; }
-    case "hillWater": { add(hillMesh(0.95), 1.15, 0, -0.85); add(waterMesh(3.6, 0.6, "#0e7490"), -0.75, 0.05, -0.4);
-      add(uturnMesh(0.8), 1.4, 0.55, -0.6); add(cloudMesh("#164e63", 1.25), -0.3, 5.75, -1.15); break; }
-    default: { add(treeMesh(0.9), 1.0, 0, -0.9); break; }
-  }
+// jacket khuli hui: dono panel side par phailay (look bigger)
+function buildJacketLocal() {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(0.52, 0.95, 0.07, M("#c2410c", 0.9), -0.62, 0.62, 0.18, 0.03, [0, 0.5, 0.32]);
+  B.box(0.52, 0.95, 0.07, M("#c2410c", 0.9), 0.62, 0.62, 0.18, 0.03, [0, -0.5, -0.32]);
+  B.box(0.1, 0.9, 0.05, M("#ffedd5", 0.9), -0.38, 0.62, 0.3, 0.02, [0, 0.3, 0.18]);
+  B.box(0.1, 0.9, 0.05, M("#ffedd5", 0.9), 0.38, 0.62, 0.3, 0.02, [0, -0.3, -0.18]);
+  g.add(B.done());
   return g;
 }
 
-/* ---------------- character poses ---------------- */
 const F_ = (p: Partial<Face>): Face => ({ eyes: "O", mouth: "line", brows: { ang: 0.05, height: 0.01 }, ...p });
 const panic = F_({ mouth: "o", mouthOpen: 0.85, brows: { ang: -0.32, height: 0.09 } });
 const blank = F_({ mouth: "o", mouthOpen: 0.55, brows: { ang: -0.22, height: 0.06 } });
 const smile = F_({ mouth: "smile", mouthOpen: 0.7, brows: { ang: 0.1, height: 0.03 } });
 const proud = F_({ mouth: "smile", mouthOpen: 0.55, brows: { ang: 0.16, height: 0.02 } });
-const sad = F_({ mouth: "wavy", mouthOpen: 0.4, brows: { ang: -0.28, height: 0.05 } });
+const stern = F_({ mouth: "teeth", brows: { ang: 0.34, height: -0.02 } });
 const standFeet = { footR: { p: [-0.35, -1.18, 0.08] as V3, heading: 0 }, footL: { p: [0.35, -1.18, 0.08] as V3, heading: 0 } };
-const BLINKS = [95, 193, 307, 421, 524, 609, 723, 823, 910, 1008, 1087, 1194, 1281, 1365, 1458, 1572, 1686, 1800, 1880, 1962, 2060, 2147, 2231, 2337, 2425, 2503, 2590]; // natural blink every 2.5-3.8s (Ali 26 Dec)
+// haath hamesha torso ke saamne (z 0.55+), patli kaali lakir kandhe se haath tak saaf
+const POSES: Partial<Pose3>[] = [
+  { handR: [1.0, 1.85, 0.6], handL: [-0.95, 1.75, 0.6], head: { turn: 0.42, tilt: -0.06 }, face: panic },   // 0 hook
+  { handR: [0.85, 1.0, 0.62], handL: [-0.8, 1.35, 0.62], head: { turn: 0.65, tilt: 0.08 }, face: panic },   // 1 bhaagna=prey
+  { handR: [0.85, 1.0, 0.62], handL: [-0.8, 1.35, 0.62], head: { turn: 0.65, tilt: 0.08 }, face: panic },   // 2 chase
+  { handR: [0.7, 0.55, 0.62], handL: [-0.7, 0.55, 0.62], head: { turn: 0.3, tilt: 0.3 }, face: blank },     // 3 jhukna
+  { handR: [0.8, 0.95, 0.3], handL: [-0.8, 0.95, 0.3], head: { turn: 0, tilt: 0.12 }, face: blank },        // 4 peeth
+  { handR: [1.12, 1.25, 0.6], handL: [-1.05, 1.25, 0.6], head: { turn: 0.4, tilt: 0 }, face: proud },       // 5 stop face
+  { handR: [1.15, 1.35, 0.6], handL: [-0.85, 1.1, 0.6], head: { turn: 0.45, tilt: 0.03 }, face: proud },    // 6 rasta do
+  { handR: [1.05, 2.08, 0.58], handL: [-1.0, 2.03, 0.58], head: { turn: 0.38, tilt: -0.05 }, face: proud }, // 7 bara dikho
+  { handR: [1.0, 1.55, 0.62], handL: [-0.9, 1.4, 0.62], head: { turn: 0.42, tilt: -0.04 }, face: stern },   // 8 chillana
+  { handR: [0.62, 1.05, 0.68], handL: [-0.62, 1.05, 0.68], head: { turn: 0.4, tilt: 0.02 }, face: stern },  // 9 bachay uthao
+  { handR: [1.02, 1.95, 0.58], handL: [-0.97, 1.9, 0.58], head: { turn: 0.4, tilt: 0 }, face: proud },      // 10 peeche hato
+  { handR: [0.95, 1.5, 0.6], handL: [-0.85, 1.35, 0.6], head: { turn: 0.42, tilt: 0.04 }, face: smile },    // 11 doori
+  { handR: [1.0, 1.7, 0.62], handL: [-0.92, 1.45, 0.62], head: { turn: 0.45, tilt: -0.06 }, face: stern },  // 12 play dead nahi
+  { handR: [0.98, 1.9, 0.66], handL: [-0.9, 1.55, 0.62], head: { turn: 0.45, tilt: -0.05 }, face: stern },  // 13 pathar/lathi
+  { handR: [1.05, 1.85, 0.7], handL: [-0.85, 1.35, 0.62], head: { turn: 0.48, tilt: -0.04 }, face: stern }, // 14 chehra nishana
+  { handR: [0.9, 1.45, 0.62], handL: [-0.85, 1.15, 0.6], head: { turn: 0.4, tilt: 0.03 }, face: blank },   // 15 NPS kahani
+  { handR: [1.0, 1.95, 0.66], handL: [-0.95, 1.3, 0.62], head: { turn: 0.45, tilt: -0.06 }, face: stern },  // 16 walid pathar
+  { handR: [0.98, 1.85, 0.6], handL: [-0.9, 1.5, 0.6], head: { turn: 0.4, tilt: -0.02 }, face: proud },     // 17 ladna bachata
+  { handR: [1.05, 1.7, 0.6], handL: [-1.0, 1.7, 0.6], head: { turn: 0.35, tilt: 0 }, face: stern },         // 18 recap mana
+  { handR: [1.02, 2.0, 0.58], handL: [-0.97, 1.95, 0.58], head: { turn: 0.4, tilt: -0.02 }, face: proud },  // 19 face/big/back
+  { handR: [0.7, 1.0, 0.64], handL: [-0.85, 1.25, 0.6], head: { turn: 0.25, tilt: 0.06 }, face: smile },    // 20 bachay qareeb
+  { handR: [1.0, 1.85, 0.58], handL: [-0.72, 0.62, 0.62], head: { turn: 0.35, tilt: 0.03 }, face: smile },  // 21 comment
+];
+const BLINKS = [97, 191, 293, 399, 479, 571, 663, 774, 853, 948, 1036, 1122, 1222, 1330, 1444, 1533, 1628, 1718, 1806, 1917, 2004, 2079, 2184, 2283, 2362, 2456, 2545, 2649]; // natural blink every 2.5-3.8s (Ali 26 Dec)
 function animPose(sc: number, F: number): Pose3 {
-  const t = F / FPS, q = sceneQ(F), kind = SCENES[sc].pose;
-  const pose: Pose3 = JSON.parse(JSON.stringify({ hips: [0, 0, 0], turn: 0, ...standFeet, face: smile,
-    handR: [1.0, 1.45, 0.6], handL: [-0.9, 1.15, 0.6], head: { turn: 0.4, tilt: 0 } }));
+  const t = F / FPS, q = sceneQ(F);
+  const pose: Pose3 = JSON.parse(JSON.stringify({ hips: [0, 0, 0], turn: 0, ...standFeet, face: smile, ...POSES[sc] }));
   const breath = Math.sin(t * 2.6);
   pose.hips[1] += breath * 0.016 + Math.abs(Math.sin(t * 3.4)) * 0.025;
-  pose.handL[1] += breath * 0.02; pose.handR[1] += Math.sin(F * 2.9) * 0.015;
-  if (pose.head) { pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 1.7) * 0.035;
-    pose.head.turn = (pose.head.turn ?? 0) + Math.sin(t * 1.2) * 0.05; }
+  if (pose.head) { pose.head.tilt = (pose.head.tilt ?? 0) + Math.sin(t * 1.7) * 0.03;
+    pose.head.turn = (pose.head.turn ?? 0) + Math.sin(t * 1.2) * 0.045; }
+  pose.handL[1] += breath * 0.02 + Math.sin(F * 2.6 + 1.4) * 0.015;
+  pose.handR[1] += Math.sin(F * 2.9) * 0.015;
   pose.face.blink = Math.max(pose.face.blink ?? 0, blinkAt(F, BLINKS));
   pose.face.eyesY = Math.sin(t * 0.9) * 0.012;
   const tk = talk(F, WORDS);
-  const setFace = (f: Face) => { pose.face = { ...JSON.parse(JSON.stringify(f)), blink: pose.face.blink, eyesY: pose.face.eyesY }; };
-  const runLegs = (speed = 9) => {
-    const s = Math.sin(t * speed), c = Math.cos(t * speed);
-    pose.footR.p = [-0.08 + s * 0.5, -1.18 + Math.max(0, c) * 0.38, 0.1];
-    pose.footL.p = [0.08 - s * 0.5, -1.18 + Math.max(0, -c) * 0.38, 0.1];
-    pose.handR = [0.85 - s * 0.3, 1.15 + Math.abs(c) * 0.25, 0.62];
-    pose.handL = [-0.8 + s * 0.3, 1.05 + Math.abs(s) * 0.25, 0.62];
-    pose.hips[1] += Math.abs(Math.sin(t * speed)) * 0.07; pose.turn = 0.32;
-    if (pose.head) pose.head.turn = 0.55;
-  };
-  switch (kind) {
-    case "panic": setFace(panic); pose.hips[1] += Math.abs(Math.sin(t * 6.2)) * 0.07;
-      pose.handR = [1.05 + Math.sin(F * 1.9) * 0.22, 1.72 + Math.cos(F * 1.9) * 0.18, 0.6];
-      pose.handL = [-0.95 + Math.cos(F * 1.9) * 0.22, 1.62 + Math.sin(F * 1.9) * 0.18, 0.6];
-      if (pose.head) { pose.head.turn = 0.55 + Math.sin(t * 5) * 0.14; pose.head.tilt = -0.1; } break;
-    case "happyDry": setFace(smile); pose.handR = [1.1, 1.55 + Math.sin(t * 3) * 0.1, 0.62];
-      pose.handL = [-0.85, 0.95, 0.6]; pose.hips[1] += Math.abs(Math.sin(t * 3.6)) * 0.04; break;
-    case "pointUp": setFace(panic); pose.handR = [0.95, 2.08 + Math.sin(F * 2.4) * 0.08, 0.6];
-      pose.handL = [-0.85, 1.0, 0.6]; if (pose.head) pose.head.tilt = -0.2; break;
-    case "ear": setFace(blank); pose.handR = [0.64, 1.52, 0.58]; pose.handL = [-0.9, 1.05, 0.6];
-      if (pose.head) { pose.head.tilt = 0.14 + Math.sin(t * 2.2) * 0.04; pose.head.turn = 0.3; } break;
-    case "lookAround": setFace(blank);
-      if (pose.head) pose.head.turn = 0.4 + Math.sin(t * 2.6) * 0.42;
-      pose.handR = [1.05, 1.35 + Math.sin(t * 3.4) * 0.12, 0.6]; pose.handL = [-0.95, 1.3 - Math.sin(t * 3.4) * 0.12, 0.6]; break;
-    case "duck": setFace(panic); pose.hips[1] -= 0.16 + Math.abs(Math.sin(t * 5)) * 0.05;
-      pose.handR = [0.58, 1.86, 0.64]; pose.handL = [-0.58, 1.86, 0.64];
-      pose.footR.p[0] = -0.48; pose.footL.p[0] = 0.48; break;
-    case "footLift": setFace(panic);
-      pose.footR.p = [-0.4, -1.18 + Math.abs(Math.sin(t * 4.6)) * 0.42, 0.12];
-      pose.footL.p = [0.38, -1.18 + Math.abs(Math.cos(t * 4.6)) * 0.3, 0.12];
-      pose.handR = [1.1, 1.7 + Math.sin(F * 2.2) * 0.14, 0.6]; pose.handL = [-1.0, 1.6 - Math.sin(F * 2.2) * 0.14, 0.6];
-      pose.hips[1] += Math.abs(Math.sin(t * 4.6)) * 0.05; break;
-    case "crouchLie": setFace(blank);
-      if (q < 0.45) { pose.hips[1] -= 0.34; pose.handR = [0.72, 0.72, 0.62]; pose.handL = [-0.72, 0.72, 0.62];
-        pose.footR.p = [-0.55, -0.92, 0.18]; pose.footL.p = [0.55, -0.92, 0.18];
-        if (pose.head) pose.head.turn = 0.4 + Math.sin(t * 4) * 0.2; }
-      else { pose.handR = [0.6, 1.82, 0.66]; pose.handL = [-0.6, 1.82, 0.66]; } break;
-    case "point": setFace(proud); pose.handR = [1.22, 1.72 + Math.sin(F * 2.1) * 0.07, 0.62];
-      pose.handL = [-0.85, 1.0, 0.6]; if (pose.head) pose.head.turn = 0.58; break;
-    case "run": setFace(blank); runLegs(9.5); break;
-    case "windowUp": setFace(proud); pose.handR = [1.05, 1.35 + q * 0.62, 0.62];
-      pose.handL = [-0.85, 1.05 + Math.sin(t * 3) * 0.06, 0.6]; if (pose.head) pose.head.tilt = -0.12; break;
-    case "noShake": setFace(blank); pose.handR = [0.78, 1.48, 0.68]; pose.handL = [-0.78, 1.48, 0.68];
-      if (pose.head) pose.head.turn = 0.4 + Math.sin(t * 6.5) * 0.3; break;
-    case "backAway": setFace(blank); pose.handR = [0.82, 1.5, 0.7]; pose.handL = [-0.82, 1.5, 0.7];
-      pose.footR.p[1] = -1.18 + Math.abs(Math.sin(t * 5)) * 0.16;
-      pose.footL.p[1] = -1.18 + Math.abs(Math.cos(t * 5)) * 0.16; break;
-    case "wait": setFace(blank); pose.handR = [1.0, 1.55, 0.6]; pose.handL = [-0.88, 0.95, 0.6];
-      pose.footR.p[1] = -1.18 + Math.abs(Math.sin(t * 7)) * 0.1;
-      if (pose.head) pose.head.tilt = -0.14 + Math.sin(t * 1.8) * 0.05; break;
-    case "headGrab": setFace(panic); pose.handR = [0.56, 1.9, 0.62]; pose.handL = [-0.56, 1.9, 0.62];
-      pose.hips[1] += Math.sin(F * 3.1) * 0.02; if (pose.head) pose.head.tilt = 0.12; break;
-    case "wetShake": setFace(smile); pose.handR = [0.95 + Math.sin(F * 2.6) * 0.16, 1.6, 0.62];
-      pose.handL = [-0.9 - Math.sin(F * 2.6) * 0.16, 1.45, 0.62];
-      if (pose.head) pose.head.turn = 0.4 + Math.sin(t * 7) * 0.18;
-      pose.hips[1] += Math.abs(Math.sin(t * 5)) * 0.05; break;
-    case "recap": setFace(proud); { const idx = Math.min(2, Math.floor(q * 3));
-      pose.handR = [0.55 + idx * 0.38, 1.95 + Math.sin(F * 2.4) * 0.06, 0.62];
-      pose.handL = [-0.85, 1.0, 0.6]; if (pose.head) pose.head.turn = 0.25 + idx * 0.22; } break;
-    case "wave": setFace(smile); pose.handR = [1.05 + Math.sin(F * 2.2) * 0.2, 1.88 + Math.cos(F * 2.2) * 0.08, 0.6];
-      pose.handL = [-0.85, 0.98, 0.6]; pose.hips[1] += Math.abs(Math.sin(t * 3.6)) * 0.045; break;
-    case "gripUp": setFace(blank); pose.handR = [0.9, 2.05, 0.45]; pose.handL = [-0.75, 1.95, 0.45];
-      if (pose.head) pose.head.tilt = -0.22; pose.hips[1] += Math.sin(t * 3) * 0.03; break;
-    case "climb": setFace(panic); runLegs(6.5); pose.lean = [0.22, 0];
-      pose.handR = [1.0, 1.75 + Math.sin(t * 6.5) * 0.16, 0.55]; break;
-    case "dodge": setFace(panic); pose.hips[0] = Math.sin(t * 3.8) * 0.14; pose.hips[1] -= Math.abs(Math.cos(t * 3.8)) * 0.14;
-      pose.handR = [0.6, 1.86, 0.64]; pose.handL = [-0.6, 1.86, 0.64];
-      if (pose.head) pose.head.turn = 0.4 + Math.sin(t * 3.8) * 0.3; break;
-    case "bow": setFace(sad); pose.handR = [0.42, 1.02, 0.66]; pose.handL = [-0.42, 1.02, 0.66];
-      if (pose.head) { pose.head.tilt = 0.3; pose.head.turn = 0.25; } pose.hips[1] -= 0.05; break;
-    case "horn": setFace(blank); pose.handR = [0.55, 1.25 + Math.abs(Math.sin(t * 5.5)) * 0.14, 0.72];
-      pose.handL = [-0.55, 1.25 + Math.abs(Math.cos(t * 5.5)) * 0.14, 0.72]; break;
-    case "coverSit": setFace(blank); pose.hips[1] -= 0.42;
-      pose.footR.p = [-0.52, -0.72, 0.35]; pose.footL.p = [0.52, -0.72, 0.35];
-      pose.handR = [0.72, 1.62, 0.85]; pose.handL = [-0.72, 1.62, 0.85];
-      pose.hips[1] += Math.sin(t * 2.2) * 0.02; break;
-    case "belt": setFace(proud); { const pull = Math.min(1, q * 2.2);
-      pose.handR = [mix(1.15, 0.25, pull), mix(1.95, 1.05, pull), 0.66];
-      pose.handL = [-0.85, 1.0, 0.6]; } break;
-    case "lie": setFace(blank); pose.handR = [0.6, 1.84, 0.66]; pose.handL = [-0.6, 1.84, 0.66];
-      pose.hips[1] += Math.sin(t * 1.9) * 0.015; break;
-    case "shrug": setFace(blank); { const s2 = Math.abs(Math.sin(t * 2.4));
-      pose.handR = [1.05, 1.15 + s2 * 0.38, 0.6]; pose.handL = [-0.95, 1.1 + s2 * 0.38, 0.6];
-      if (pose.head) pose.head.tilt = Math.sin(t * 2.4) * 0.08; } break;
-    default: setFace(smile); break;
-  }
-  if (tk.talking && kind !== "bow") { pose.face.mouth = "talk"; pose.face.talk = tk.mouth; }
+  if (tk.talking) { pose.face.mouth = "talk"; pose.face.talk = tk.mouth; }
+  const runPose = (speed: number) => { // asal bhaagna: tangen cycle, baazu pump
+    const sn = Math.sin(t * speed), c = Math.cos(t * speed);
+    pose.turn = -0.5; pose.lean = [-0.14, 0];
+    pose.footR.p = [-0.35 + sn * 0.5, -1.18 + Math.max(0, c) * 0.42, 0.1];
+    pose.footL.p = [0.35 - sn * 0.5, -1.18 + Math.max(0, -c) * 0.42, 0.1];
+    pose.handR = [0.8 + c * 0.28, 1.05 + sn * 0.3, 0.65];
+    pose.handL = [-0.78 - c * 0.28, 1.05 - sn * 0.3, 0.65];
+    pose.hips[1] += Math.abs(Math.sin(t * speed)) * 0.09;
+    if (pose.head) pose.head.turn = 0.72 + Math.sin(t * 3.2) * 0.08; };
+  if (sc === 0) { pose.hips[1] += Math.abs(Math.sin(t * 6.4)) * 0.06;
+    pose.handR[0] += Math.sin(F * 1.9) * 0.2; pose.handR[1] += Math.cos(F * 1.9) * 0.16;
+    pose.handL[0] += Math.cos(F * 1.9) * 0.2; pose.handL[1] += Math.sin(F * 1.9) * 0.16;
+    if (pose.head) pose.head.turn += Math.sin(t * 5.0) * 0.1; }
+  if (sc === 1 || sc === 2) runPose(11);
+  if (sc === 3) { pose.lean = [0.42, 0]; pose.hips[1] -= 0.34; // jhuka hua, chhota
+    pose.footR.p[0] = -0.42; pose.footL.p[0] = 0.42;
+    pose.handR[1] += Math.sin(t * 3.0) * 0.05; pose.handL[1] += Math.cos(t * 3.0) * 0.05; }
+  if (sc === 4) { pose.turn = Math.PI; // peeth lion ki taraf (ghalat)
+    pose.hips[1] -= 0.06; pose.lean = [0.1, 0];
+    if (pose.head) pose.head.turn = Math.sin(t * 2.2) * 0.12; }
+  if (sc === 5 || sc === 19) { pose.footR.p[0] = -0.52; pose.footL.p[0] = 0.52; pose.hips[1] -= 0.04; }
+  if (sc === 6) { pose.handR = [1.18, 1.38 + Math.sin(t * 3.2) * 0.08, 0.62]; // rasta ishara
+    pose.footR.p[0] = -0.48; pose.footL.p[0] = 0.48; }
+  if (sc === 7 || sc === 10) { const w = Math.sin(t * 1.9); // baazu oopar lehrana
+    pose.handR = [1.05 + w * 0.14, 2.08 + Math.cos(t * 1.9) * 0.07, 0.58];
+    pose.handL = [-1.0 - w * 0.14, 2.03 + Math.sin(t * 1.9 + 1) * 0.07, 0.58];
+    pose.footR.p[0] = -0.5; pose.footL.p[0] = 0.5; }
+  if (sc === 8) { pose.handR = [1.02 + Math.sin(F * 2.6) * 0.1, 1.6 + Math.cos(F * 2.6) * 0.1, 0.64]; // chillana ishara
+    pose.hips[1] += Math.abs(Math.sin(t * 4.8)) * 0.05;
+    pose.footR.p[0] = -0.52; pose.footL.p[0] = 0.52; }
+  if (sc === 9) { pose.footR.p[0] = -0.46; pose.footL.p[0] = 0.46; // seedha khada, jhuka nahi
+    pose.handR = [0.6, 1.08 + Math.sin(t * 2.6) * 0.03, 0.7];
+    pose.handL = [-0.6, 1.08 + Math.cos(t * 2.6) * 0.03, 0.7]; }
+  if (sc === 10) { const step = Math.sin(t * 3.6); // ulta kadam aahista
+    pose.footR.p = [-0.5, -1.18 + Math.max(0, step) * 0.16, 0.08 - Math.max(0, step) * 0.2];
+    pose.footL.p = [0.5, -1.18 + Math.max(0, -step) * 0.16, 0.08 - Math.max(0, -step) * 0.2]; }
+  if (sc === 11) { pose.handR[1] = 1.45 + Math.sin(t * 2.2) * 0.06; pose.handL[1] = 1.3 + Math.cos(t * 2.2) * 0.06; }
+  if (sc === 12 || sc === 17) { const sw = Math.sin(t * 7.0); // ladna tayyar, haath zor se
+    pose.handR = [1.0 + sw * 0.3, 1.75 + Math.cos(t * 7.0) * 0.28, 0.64];
+    pose.handL = [-0.92 - sw * 0.18, 1.45 + Math.sin(t * 7.0 + 1) * 0.16, 0.62];
+    pose.hips[1] += Math.abs(Math.sin(t * 7.0)) * 0.06;
+    pose.footR.p[0] = -0.52; pose.footL.p[0] = 0.52; }
+  if (sc === 13 || sc === 14 || sc === 16) { const sw = Math.sin(t * 7.4); // pathar waar
+    pose.handR = [1.0 + sw * 0.34, 1.92 + Math.cos(t * 7.4) * 0.3, 0.68];
+    pose.handL = [-0.9 - sw * 0.2, 1.45 + Math.sin(t * 7.4 + 1) * 0.18, 0.62];
+    pose.hips[1] += Math.abs(Math.sin(t * 7.4)) * 0.07; pose.lean = [sw * 0.1, 0];
+    pose.footR.p[0] = -0.52; pose.footL.p[0] = 0.52; }
+  if (sc === 15) { pose.handR = [0.92, 1.5 + Math.sin(t * 2.6) * 0.1, 0.64]; // kahani ishara
+    pose.handL = [-0.85, 1.18 + Math.cos(t * 2.6) * 0.07, 0.62]; }
+  if (sc === 18) { const idx = Math.min(2, Math.floor(q * 3));
+    pose.handR = [[-0.75, 1.98, 0.6], [0.55, 2.08, 0.6], [1.08, 1.9, 0.6]][idx] as V3;
+    pose.handR[1] += Math.sin(F * 2.6) * 0.05;
+    if (pose.head) pose.head.turn = [-0.35, 0.15, 0.5][idx]; }
+  if (sc === 20) { pose.handR = [0.68, 1.02 + Math.sin(t * 2.8) * 0.04, 0.66]; }
+  if (sc === 21) { pose.handR[0] = 1.0 + Math.sin(F * 2.2) * 0.2;
+    pose.handR[1] = 1.88 + Math.cos(F * 2.2) * 0.08;
+    pose.handL = [-0.72, 0.6 + Math.sin(t * 3.4) * 0.07, 0.64];
+    pose.hips[1] += Math.abs(Math.sin(t * 3.6)) * 0.045; }
   return pose;
 }
-function heroAt(sc: number, F: number): { pos: V3; scale: number; rotZ: number } {
-  const t = F / FPS, q = sceneQ(F), kind = SCENES[sc].pose;
-  const bob = Math.abs(Math.sin(t * 3.4)) * 0.04;
-  const e = q * q * (3 - 2 * q);
-  if (kind === "run") return { pos: [mix(-1.35, 0.05, e), 1.22 + Math.abs(Math.sin(t * 9.5)) * 0.06, 0.28], scale: 2.05, rotZ: -0.05 };
-  if (kind === "climb") return { pos: [mix(-1.3, -0.35, e), mix(1.05, 1.95, e), 0.28], scale: 2.0, rotZ: -0.12 };
-  if (kind === "crouchLie") {
-    if (q < 0.45) return { pos: [-0.55, 0.98, 0.28], scale: 1.95, rotZ: 0 };
-    const u = clamp((q - 0.45) / 0.22), ee = u * u * (3 - 2 * u);
-    return { pos: [mix(-0.55, 0.05, ee), mix(0.98, 0.78, ee), 0.28], scale: mix(1.95, 1.85, ee), rotZ: ee * 1.36 };
-  }
-  if (kind === "lie") return { pos: [0.38, 0.72 + Math.sin(t * 1.9) * 0.015, 0.32], scale: 1.78, rotZ: 1.38 };
-  if (kind === "coverSit") return { pos: [-0.85, 0.92, 0.3], scale: 2.0, rotZ: 0 };
-  if (kind === "duck" || kind === "dodge") return { pos: [-0.9, 1.1 + bob * 0.5, 0.28], scale: 2.05, rotZ: 0 };
-  if (kind === "backAway") return { pos: [mix(-0.45, -1.05, e), 1.22 + bob, 0.28], scale: 2.08, rotZ: 0 };
-  if (kind === "wave") return { pos: [-0.55, 1.22 + bob, 0.3], scale: 2.18, rotZ: 0 };
-  if (SCENES[sc].prop === "tent3") return { pos: [-1.28, 1.18 + bob, 0.3], scale: 1.98, rotZ: 0 };
-  return { pos: [-0.9, 1.22 + bob, 0.25], scale: 2.1, rotZ: 0 };
-}
 
-/* ---------------- world ---------------- */
 /* ---- Background style v4 (Ali PASS 27 Dec): 3 layers, rang-bandiyan,
    converging zameen lakeerein, kata hua foreground prop ---- */
 function bgStyleLayer(): THREE.Group {
@@ -788,42 +362,39 @@ function bgStyleLayer(): THREE.Group {
       new THREE.MeshBasicMaterial({color:c, transparent:op<1, opacity:op, depthWrite:op>=1}));
     m.position.set(x,y,z); m.rotation.z=rz; m.userData.noInk=true; g.add(m); return m;
   };
-  // horizontal rang-bandiyan topic rang par: gehra teal toofan, rescue narangi strip
-  flat(28,0.42,"#fb923c",0,7.95,-3.62);
-  flat(28,1.5,"#0e7490",0,4.9,-3.63,0,0.5);
-  flat(28,0.9,"#164e63",0,2.15,-3.63,0,0.6);
+  // horizontal rang-bandiyan topic rang par: bhoora pahaar, rust strip
+  flat(28,0.42,"#c2410c",0,7.95,-3.52);
+  flat(28,1.5,"#7d5a3c",0,4.9,-3.53,0,0.5);
+  flat(28,0.9,"#543d28",0,2.15,-3.53,0,0.6);
   // converging zameen lakeerein subject/vanishing point ki taraf
   for (const sx of [-2.6,-1.3,0,1.3,2.6]) {
     const len=7.5, ang=Math.atan2(3.2, sx===0?0.001:-sx)*0+Math.atan2(-sx,7.5);
     const m=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.02,len),
-      new THREE.MeshBasicMaterial({color:"#7dd3fc",transparent:true,opacity:0.45,depthWrite:false}));
+      new THREE.MeshBasicMaterial({color:"#e7c99a",transparent:true,opacity:0.5,depthWrite:false}));
     m.position.set(sx*0.62,0.015,0.4); m.rotation.y=ang; m.userData.noInk=true; g.add(m);
   }
   // kata hua foreground prop neeche kinare par (caption ke oopar nahi), saaya right
   const fg=new THREE.Group(); fg.name="bgFg";
-  // kata road barrier left kinare se, taangein zameen par
-  const board=new THREE.Mesh(new THREE.BoxGeometry(3.2,0.34,0.12),M("#f97316",0.55));
-  board.position.set(-2.45,0.85,2.25); board.rotation.z=0.04; fg.add(board);
-  for (const sx of [-3.55,-2.85,-2.15,-1.45]) {
-    const stripe=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.36,0.03),EM("#ffffff",0.45));
-    stripe.position.set(sx,0.85+(sx+2.5)*0.04,2.32); stripe.rotation.z=0.55; fg.add(stripe);
+  // kati chattan left kinare se, bunyaad zameen mein judi
+  const rock=(r:number,c:string,x:number,y:number,z:number,sx:number,sy:number) => {
+    const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),M(c,0.95));
+    m.position.set(x,y,z); m.scale.set(sx,sy,0.8); fg.add(m); return m;
+  };
+  rock(0.9,"#78716c",-2.45,0.32,2.25,1.25,0.78);
+  rock(0.55,"#57534e",-1.55,0.18,2.38,1.15,0.72);
+  rock(0.42,"#a8a29e",-2.8,0.68,2.3,1.1,0.65);
+  rock(0.22,"#44403c",-1.15,0.02,2.45,1.2,0.6);
+  // dusra kata prop right kinare: sookhi jhaari, tehniyan zameen se
+  for (const rz of [-0.5,-0.2,0.15,0.45]) {
+    const twig=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.045,1.15,7),M("#5b4028",0.9));
+    twig.position.set(2.05+rz*0.35,0.48,2.22); twig.rotation.z=rz; fg.add(twig);
   }
-  for (const [lx,rz] of [[-3.3,0.2],[-1.75,-0.2]] as [number,number][]) {
-    const leg=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.95,0.12),M("#475569",0.7));
-    leg.position.set(lx,0.38,2.22); leg.rotation.z=rz; fg.add(leg);
-    const foot=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.08,0.34),M("#334155",0.8));
-    foot.position.set(lx+(rz>0?-0.12:0.12),-0.03,2.22); fg.add(foot);
+  for (const [bx,by,br,bc] of [[2.0,0.78,0.38,"#65a30d"],[2.38,0.95,0.44,"#3f6212"],[1.68,0.55,0.32,"#84cc16"],[2.2,0.48,0.32,"#4d7c0f"]] as [number,number,number,string][]) {
+    const blob=new THREE.Mesh(new THREE.SphereGeometry(br,14,11),M(bc,0.95));
+    blob.position.set(bx,by,2.22); blob.scale.set(1.15,0.8,0.8); fg.add(blob);
   }
-  // dusra kata prop right kinare: pani kinara, safed jhaag lakeer
-  const waterEdge=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.32,0.75),
-    new THREE.MeshBasicMaterial({color:"#0284c7",transparent:true,opacity:0.78,depthWrite:false}));
-  waterEdge.position.set(2.35,0.1,2.3); waterEdge.userData.noInk=true; fg.add(waterEdge);
-  const foam=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.055,0.09),EM("#e0f2fe",0.55));
-  foam.position.set(2.35,0.29,2.62); fg.add(foam);
-  const foam2=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.04,0.07),EM("#bae6fd",0.4));
-  foam2.position.set(2.55,0.29,2.05); fg.add(foam2);
   const sh=new THREE.Mesh(new THREE.CircleGeometry(1.5,28),
-    new THREE.MeshBasicMaterial({color:"#082a38",transparent:true,opacity:0.32,depthWrite:false}));
+    new THREE.MeshBasicMaterial({color:"#3a2a1a",transparent:true,opacity:0.32,depthWrite:false}));
   sh.rotation.x=-Math.PI/2; sh.scale.set(1.25,0.22,1); sh.position.set(-2.05,0.02,2.38); sh.userData.noInk=true; fg.add(sh);
   g.add(fg);
   return g;
@@ -833,120 +404,160 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   gl.shadowMap.enabled = false; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.18;
   const L = mountLights(scene, gl);
   const root = new THREE.Group(); scene.add(root);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(28, 19), MT(wallTex, 0.95));
-  wall.position.set(0, 4.4, -3.7); wall.userData.noInk = true; root.add(wall);
-  const key = new THREE.PointLight("#ffe8c0", 18, 22, 1.6); key.position.set(-1.8, 4.8, 3.6); root.add(key);
-  const accent = new THREE.PointLight("#7dd3fc", 9, 13, 1.8); accent.position.set(1.7, 4.4, 0.8); root.add(accent);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 16), MT(groundTex, 0.95));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 1.7); floor.userData.noInk = true; root.add(floor);
-  // distant filled background: hills + far trees/houses
-  const bg = new THREE.Group(); root.add(bg);
-  const B = new Builder();
-  B.ball(2.6, M("#1e3a2f", 0.98), -3.4, -0.7, -3.0, [1.5, 0.55, 0.5]);
-  B.ball(3.0, M("#1e3a2f", 0.98), 3.6, -0.8, -3.1, [1.5, 0.5, 0.5]);
-  bg.add(B.done(false));
-  const farTree = treeMesh(0.5); farTree.position.set(-2.55, 0, -2.3); bg.add(farTree);
-  const farTree2 = treeMesh(0.42); farTree2.position.set(2.65, 0, -2.4); bg.add(farTree2);
-
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(26, 18), MT(mountainTex, 0.98));
+  wall.position.set(0, 4.2, -3.6); wall.userData.noInk = true; root.add(wall);
+  const warmKey = new THREE.PointLight("#fff2cc", 18, 20, 1.6); warmKey.position.set(-1.8, 4.6, 3.4); root.add(warmKey);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 15), MT(floorTex, 0.95));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 1.6); floor.receiveShadow = true; floor.userData.noInk = true; root.add(floor);
   root.add(bgStyleLayer());
-  const props = SCENES.map((s) => { const p = buildProp(s.prop); root.add(p); return p; });
-  const chips = SCENES.map((s) => { const c = chip(s.chip, 2.75, s.accent); c.position.set(0.12, 5.38, 0.25); root.add(c); return c; });
-  const xIcon = icon("x", 0.98); xIcon.position.set(1.68, 4.42, 0.1); root.add(xIcon);
-  const tickIcon = icon("tick", 0.98); tickIcon.position.set(1.68, 4.42, 0.1); root.add(tickIcon);
-
-  // rain streaks
-  const rain: THREE.Mesh[] = [];
-  for (let i = 0; i < 42; i++) {
-    const ln = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.62, 0.028),
-      new THREE.MeshBasicMaterial({ color: "#bae6fd", transparent: true, opacity: 0.65, depthWrite: false }));
-    ln.rotation.z = 0.32; ln.userData.seed = i * 1.618; ln.userData.noInk = true; ln.renderOrder = 3;
-    root.add(ln); rain.push(ln);
+  root.add(buildRocks());
+  const lion = buildLion(); root.add(lion);
+  // awaz lehren (chillana scene)
+  const waves: THREE.Mesh[] = [];
+  for (let i = 0; i < 3; i++) {
+    const w = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 40, Math.PI * 1.15),
+      new THREE.MeshBasicMaterial({ color: "#fbbf24", transparent: true, opacity: 0.8, depthWrite: false }));
+    w.rotation.z = -Math.PI * 0.58; w.userData.noInk = true; w.renderOrder = 4;
+    root.add(w); waves.push(w);
   }
-  // wind streaks (horizontal)
-  const wind: THREE.Mesh[] = [];
-  for (let i = 0; i < 26; i++) {
-    const ln = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.035, 0.035),
-      new THREE.MeshBasicMaterial({ color: "#e7e5e4", transparent: true, opacity: 0.5, depthWrite: false }));
-    ln.userData.seed = i * 2.399; ln.userData.noInk = true; ln.renderOrder = 3;
-    root.add(ln); wind.push(ln);
+  // VFX: panjon ke paas dhool ke gubbar (harkat walay scenes)
+  const dust: THREE.Mesh[] = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 9),
+      new THREE.MeshBasicMaterial({ color: "#d6b98a", transparent: true, opacity: 0.4, depthWrite: false }));
+    d.userData.noInk = true; d.renderOrder = 3; root.add(d); dust.push(d);
   }
+  // VFX: zameen par panjay nishan ki qataar, lehar ki tarah roshan hoti
+  const pawPrints: THREE.Mesh[] = [];
+  for (let i = 0; i < 6; i++) {
+    const pg = new THREE.Group();
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16),
+      new THREE.MeshBasicMaterial({ color: "#4a3421", transparent: true, opacity: 0.55, depthWrite: false }));
+    pad.rotation.x = -Math.PI / 2; pad.scale.set(1, 1.25, 1); pad.userData.noInk = true; pg.add(pad);
+    for (const tx of [-0.11, 0, 0.11]) {
+      const toe = new THREE.Mesh(new THREE.CircleGeometry(0.045, 10),
+        new THREE.MeshBasicMaterial({ color: "#4a3421", transparent: true, opacity: 0.55, depthWrite: false }));
+      toe.rotation.x = -Math.PI / 2; toe.position.set(tx, 0, -0.19); toe.userData.noInk = true; pg.add(toe);
+    }
+    pg.position.set(2.45 - i * 0.34, 0.025, -1.55 + (i % 2 ? 0.22 : -0.05));
+    pg.rotation.y = 0.5; root.add(pg); pawPrints.push(pg as unknown as THREE.Mesh);
+  }
+  const chipAt = (lines2: string[], w: number, x = 0.1, y = 5.42, accent?: string) => {
+    const c = chip(lines2, w, accent); c.position.set(x, y, 0.25); root.add(c); return c;
+  };
+  const chips: Record<string, THREE.Mesh> = {
+    prey: chipAt(["RUNNING", "= PREY"], 2.7, 0.1, 5.42, "#fca5a5"),
+    chase: chipAt(["A CHASE", "YOU LOSE"], 2.6, 0.1, 5.42, "#fca5a5"),
+    crouch: chipAt(["NEVER", "CROUCH"], 2.5, 0.1, 5.42, "#fca5a5"),
+    back: chipAt(["DON'T TURN", "YOUR BACK"], 2.8, 0.1, 5.42, "#fca5a5"),
+    stop: chipAt(["STOP.", "FACE IT."], 2.6, 0.1, 5.42, "#a3e635"),
+    wayOut: chipAt(["GIVE IT", "A WAY OUT"], 2.7, 0.1, 5.42, "#a3e635"),
+    bigger: chipAt(["LOOK", "BIGGER"], 2.4, 0.35, 5.42, "#a3e635"),
+    shout: chipAt(["SHOUT", "LOUD!"], 2.4, 0.1, 5.42, "#fde047"),
+    kids: chipAt(["LIFT KIDS", "STAY TALL"], 2.8, 0.1, 5.42, "#a3e635"),
+    backAway: chipAt(["BACK AWAY", "SLOWLY"], 2.7, 0.1, 5.42, "#a3e635"),
+    distance: chipAt(["IT WANTS", "DISTANCE"], 2.7, 0.1, 5.42, "#fde047"),
+    playDead: chipAt(["NEVER", "PLAY DEAD"], 2.7, 0.1, 5.42, "#fca5a5"),
+    feet: chipAt(["STAY ON", "YOUR FEET"], 2.7, 0.1, 5.42, "#fde047"),
+    face: chipAt(["AIM FOR", "THE FACE"], 2.7, 0.1, 5.42, "#fca5a5"),
+    story: chipAt(["REAL STORY", "NPS"], 2.7, 0.1, 5.42, "#fde047"),
+    rock: chipAt(["HE USED", "A ROCK"], 2.6, 0.1, 5.42, "#a3e635"),
+    fighting: chipAt(["FIGHTING", "CAN SAVE YOU"], 2.9, 0.1, 5.42, "#a3e635"),
+    noRun: chipAt(["NEVER RUN"], 1.9, -1.45, 5.35, "#fca5a5"),
+    noCrouch: chipAt(["NO CROUCH"], 1.9, 0, 5.62, "#fca5a5"),
+    noTurn: chipAt(["NO TURNING"], 1.9, 1.45, 5.35, "#fca5a5"),
+    faceBig: chipAt(["FACE IT"], 1.7, -1.45, 5.35, "#a3e635"),
+    lookBig: chipAt(["LOOK BIG"], 1.7, 0, 5.62, "#a3e635"),
+    backSlow: chipAt(["BACK AWAY"], 1.8, 1.45, 5.35, "#a3e635"),
+    kidsClose: chipAt(["KEEP KIDS", "CLOSE"], 2.7, 0.1, 5.42, "#a3e635"),
+    standTall: chipAt(["STAND", "TALL?"], 2.4, 0.1, 5.42, "#a3e635"),
+  };
+  const xIcon = icon("x", 1.2); root.add(xIcon);
+  const tickIcon = icon("tick", 1.2); root.add(tickIcon);
   const chars = new THREE.Group(); chars.scale.setScalar(D); root.add(chars);
 
   const apply = (sc: number, F: number) => {
-    const t = F / FPS, q = sceneQ(F), cfg = SCENES[sc];
-    props.forEach((p, i) => { p.visible = i === sc; });
-    chips.forEach((c, i) => { c.visible = i === sc && F >= 150;
-      if (c.visible) c.scale.setScalar(0.95 + Math.sin(t * 3.6) * 0.035); });
-    xIcon.visible = cfg.icon === "x"; tickIcon.visible = cfg.icon === "tick";
+    const t = F / FPS, q = sceneQ(F), e = ease(q);
+    waves.forEach((w, i) => {
+      w.visible = sc === 8;
+      if (!w.visible) return;
+      const u = (t * 0.6 + i / 3) % 1;
+      w.position.set(mix(-0.42, 0.42, u), 2.85 + Math.sin(u * 5) * 0.06, 0.1);
+      w.scale.setScalar(0.55 + u * 1.6);
+      (w.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - u);
+    });
+    // ---- EK lion, character left, lion right, saaf faasla, size consistent ----
+    lion.visible = true; lion.rotation.set(0, 0, 0);
+    const LS = 1.04; // bara lion, poori video ek size
+    let mode = "idle";
+    const place = (x: number, y: number, z: number, ry: number, sc2 = LS) => {
+      lion.position.set(x, y, z); lion.scale.setScalar(sc2); lion.rotation.y = ry; };
+    if (sc === 0) { mode = "crouch"; place(1.72, -0.18, -1.95, -1.05); }              // jhaadi kinare, dekh raha
+    else if (sc === 1) { mode = "crouch"; place(1.7, -0.18, -1.95, -1.05); }          // shikaar par nazar
+    else if (sc === 2) { mode = "lunge"; place(mix(1.85, 1.62, e), 0.12, -1.95, -Math.PI / 2); } // chhalang chase
+    else if (sc === 3) { mode = "crouch"; place(1.68, -0.15, -1.95, -1.02); }
+    else if (sc === 4) { mode = "idle"; place(mix(1.85, 1.66, e), 0, -1.95, -1.02); } // peeche qareeb aata
+    else if (sc === 5) { mode = "listen"; place(1.66, 0, -1.95, -1.0); }              // aankh se aankh
+    else if (sc === 6) { mode = "listen"; place(1.7, 0, -2.0, -1.0); }
+    else if (sc === 7) { mode = "listen"; place(1.7, 0, -2.0, -1.0); }
+    else if (sc === 8) { mode = "listen"; place(1.7, 0, -2.0, -1.0); }
+    else if (sc === 9) { mode = "idle"; place(1.72, 0, -2.05, -1.0); }
+    else if (sc === 10) { mode = "idle"; place(1.74, 0, -2.05, -1.0); }
+    else if (sc === 11) { mode = "leave"; place(mix(1.7, 2.05, e), 0, mix(-2.0, -2.6, e), mix(-1.0, Math.PI / 2.4, e), mix(LS, 0.92, e)); }
+    else if (sc === 12) { mode = "lunge"; place(mix(1.82, 1.64, e), 0.1, -1.95, -1.05); }
+    else if (sc === 13) { mode = "fight"; place(1.66, 0.04, -1.95, -1.0); lion.rotation.x = -0.14; }
+    else if (sc === 14) { mode = "roar"; place(1.66, 0, -1.95, -1.0); }
+    else if (sc === 15) { mode = "idle"; place(1.72, 0, -2.05, -1.0); }
+    else if (sc === 16) { mode = "rear"; const rec = ease(clamp((q - 0.45) / 0.35));
+      place(mix(1.64, 1.9, rec), 0.06, -1.95, -1.0); lion.rotation.x = -0.2; }
+    else if (sc === 17) { mode = "leave"; place(mix(1.72, 1.95, e), 0, -2.15, mix(-1.0, Math.PI / 2.4, e), 0.96); }
+    else if (sc === 18) { mode = "listen"; place(1.74, 0, -2.1, -1.0, 0.98); }
+    else if (sc === 19) { mode = "listen"; place(1.74, 0, -2.1, -1.0, 0.98); }
+    else if (sc === 20) { mode = "idle"; place(1.8, 0, -2.3, -1.0, 0.9); }            // door, khatra kam
+    else if (sc === 21) { mode = "leave"; place(mix(1.38, 1.66, e), 0, -2.2, Math.PI / 2, 0.9); }
+    animLion(lion, mode, F);
+    // VFX harkat: dhool panjon se uthti, peeche phailti, ghayab
+    const dusty = ["lunge", "fight", "leave", "rear", "crouch"].includes(mode);
+    dust.forEach((d, i) => {
+      d.visible = dusty;
+      if (!dusty) return;
+      const u = (t * 0.9 + i / 7) % 1;
+      d.position.set(lion.position.x - 0.55 + (i % 3) * 0.45 + u * 0.55,
+        0.1 + u * 0.34, lion.position.z + 0.55 + (i % 2) * 0.3);
+      d.scale.setScalar(0.85 + u * 1.9);
+      (d.material as THREE.MeshBasicMaterial).opacity = 0.58 * (1 - u);
+    });
+    pawPrints.forEach((pg, i) => {
+      const pulse = 0.45 + 0.35 * Math.max(0, Math.sin(t * 2.6 - i * 0.9));
+      pg.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.MeshBasicMaterial;
+        if (mm && mm.transparent) mm.opacity = pulse; });
+    });
+
+    const show = (c: THREE.Mesh, on: boolean) => { c.visible = on;
+      if (on) c.scale.setScalar(0.94 + Math.sin(t * 3.6) * 0.035); };
+    show(chips.prey, sc === 1); show(chips.chase, sc === 2); show(chips.crouch, sc === 3);
+    show(chips.back, sc === 4); show(chips.stop, sc === 5); show(chips.wayOut, sc === 6);
+    show(chips.bigger, sc === 7); show(chips.shout, sc === 8); show(chips.kids, sc === 9);
+    show(chips.backAway, sc === 10); show(chips.distance, sc === 11); show(chips.playDead, sc === 12);
+    show(chips.feet, sc === 13); show(chips.face, sc === 14); show(chips.story, sc === 15);
+    show(chips.rock, sc === 16); show(chips.fighting, sc === 17);
+    show(chips.noRun, sc === 18); show(chips.noCrouch, sc === 18); show(chips.noTurn, sc === 18);
+    show(chips.faceBig, sc === 19); show(chips.lookBig, sc === 19); show(chips.backSlow, sc === 19);
+    show(chips.kidsClose, sc === 20); show(chips.standTall, sc === 21);
+    const xOn = [1, 2, 3, 4, 12].includes(sc), tickOn = [5, 7, 9, 10, 19].includes(sc);
+    xIcon.visible = xOn; tickIcon.visible = tickOn;
     const popS = 1 + Math.sin(t * 4.2) * 0.06;
-    xIcon.scale.setScalar(popS); tickIcon.scale.setScalar(popS);
-    const raining = cfg.weather === "rain";
-    rain.forEach((ln, i) => { ln.visible = raining; if (!raining) return;
-      const seed = ln.userData.seed as number, u = (F * 0.045 + seed) % 1;
-      ln.position.set(-2.6 + ((seed * 7.3) % 5.2) + u * 0.7, 6.4 - u * 6.6, -1.0 + (i % 3) * 0.55);
-    });
-    const windy = cfg.weather === "wind" || cfg.weather === "debris";
-    wind.forEach((ln, i) => { ln.visible = windy; if (!windy) return;
-      const seed = ln.userData.seed as number, u = (F * 0.03 + seed) % 1;
-      ln.position.set(-3.0 + u * 6.2, 0.5 + ((seed * 3.7) % 5.2), -0.9 + (i % 3) * 0.5);
-      ln.scale.x = 0.7 + u * 0.8;
-    });
-    // animated named parts inside active prop
-    props[sc].traverse((o) => {
-      if (o.name === "bolt") { const cyc = F % 53; o.visible = cyc < 34 || cyc > 46;
-        o.scale.setScalar((o.userData.s0 ?? (o.userData.s0 = o.scale.x)) * (1 + Math.sin(F * 2.1) * 0.05)); }
-      else if (o.name === "spin") { o.rotation.y = F * 0.22; }
-      else if (o.name === "sway") { o.rotation.z = Math.sin(t * 2.4 + o.position.x) * 0.022; }
-      else if (o.name === "cloud") { if (!o.userData.basePos) o.userData.basePos = o.position.clone();
-        o.position.x = (o.userData.basePos as THREE.Vector3).x + Math.sin(t * 0.9 + o.position.y) * 0.12; }
-      else if (o.name === "debris") { const seed = o.userData.seed ?? 0;
-        if (!o.userData.basePos) o.userData.basePos = o.position.clone();
-        const bp = o.userData.basePos as THREE.Vector3, u = (F * 0.016 + seed) % 1;
-        o.position.set(bp.x + (u - 0.5) * 1.7, bp.y + Math.sin((u + seed) * 9) * 0.28, bp.z);
-        o.rotation.z = Math.sin(t * 3.1 + seed * 4) * 0.55; o.rotation.y = t * 1.7 + seed; }
-      else if (o.name === "clockHand") { o.rotation.z = -q * Math.PI * 2; }
-      else if (o.name === "window") { const base = o.userData.base as number[];
-        o.position.y = base[1] - 0.3 + Math.min(1, q * 1.6) * 0.3; o.scale.y = 0.35 + Math.min(1, q * 1.6) * 0.65; }
-      else if (o.name === "glowPulse") { const s0 = o.userData.s0 ?? (o.userData.s0 = o.scale.x);
-        o.scale.setScalar(s0 * (1 + Math.sin(t * 4.4) * 0.045)); }
-      else if (o.name === "carShake") { o.rotation.z = Math.sin(F * 1.35) * 0.012;
-        if (!o.userData.basePos) o.userData.basePos = o.position.clone();
-        o.position.x = (o.userData.basePos as THREE.Vector3).x + Math.sin(F * 2.7) * 0.012; }
-      else if (o.name === "wave") { const seed = o.userData.seed ?? 0;
-        if (!o.userData.basePos) o.userData.basePos = o.position.clone();
-        const bp = o.userData.basePos as THREE.Vector3;
-        o.position.x = bp.x + Math.sin(t * 3.4 + seed) * 0.16;
-        o.position.y = bp.y + Math.abs(Math.sin(t * 4.6 + seed)) * 0.07; }
-      else if (o.name === "floaty") { if (!o.userData.basePos) o.userData.basePos = o.position.clone();
-        const bp = o.userData.basePos as THREE.Vector3;
-        o.position.x = bp.x + Math.sin(t * 1.6) * 0.22;
-        o.position.y = bp.y + Math.sin(t * 2.8) * 0.09;
-        o.rotation.z = Math.sin(t * 2.2) * 0.045; }
-      else if (o.name === "waterBody") { o.position.y = (o.userData.base as number[])[1] + Math.sin(t * 2.6) * 0.025; }
-      else if (o.name === "bob") { const base = o.userData.base as number[];
-        o.position.y = base[1] + Math.sin(t * 2.2) * 0.03; }
-      else if (o.name === "recapChip") { const idx = o.userData.idx as number;
-        const on = Math.min(2, Math.floor(q * 3)) === idx;
-        o.scale.setScalar(on ? 1.14 + Math.sin(t * 5) * 0.04 : 0.92); }
-      else if (o.name === "lamp") { const idx = o.userData.idx as number;
-        const on = q * 3 > idx + 0.4;
-        (o as THREE.Mesh).material = on ? M("#44403c", 0.9) : EM("#fbbf24", 1.5); }
-      else if (o.name === "drive" || o.name === "drive2") {
-        if (!o.userData.basePos) o.userData.basePos = o.position.clone();
-        const bp = o.userData.basePos as THREE.Vector3;
-        const speed = o.name === "drive" ? 0.028 : 0.02;
-        o.position.x = -2.9 + ((F * speed + bp.x + 2.9) % 5.8);
-        o.position.y = bp.y + Math.abs(Math.sin(F * 0.9)) * 0.015; }
-    });
+    xIcon.position.set(-1.58, 4.32, -0.6); xIcon.scale.setScalar(popS * 0.82);
+    tickIcon.position.set(0.28, 4.32, -0.6); tickIcon.scale.setScalar(popS * 0.82);
   };
   return {
     root, chars, apply,
-    load: async () => { /* painted wall background, HDR sky skip (elevator system jaisa) */ },
+    load: async () => { /* painted pahar hi background hai */ },
     update: (sc: number, cam: THREE.PerspectiveCamera) => {
       const e = L.blend("afternoon", "afternoon", 0);
-      e.character.color = "#fff6e8"; e.character.ambient = "#dff3f7";
+      e.character.color = "#fff6e8"; e.character.ambient = "#f3e8d8";
       L.light.fit(cam, 40, 26); scene.userData.camera = cam;
-      INK.color.set("#0a2027");
+      INK.color.set("#2b1d12");
       return e;
     },
     siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string } }) =>
@@ -955,24 +566,40 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
 }
 
 type Cam = { pos: V3; target: V3; fov: number };
-const PUNCH: [string, number][] = [["inches",0],["children",0],["trap",0],["down",0],["car",0],["truck",0],["road",0],["gone",0],["tires",0],["around",0],["barrier",0],["higher",0],["trapped",0],["drown",0],["below",0]];
+// TEZ camera: har scene mein bara push/pan, sway tez, punch zoom beat par
+const CAMS: Cam[] = Array.from({ length: NSC }, (_, i) => ({
+  pos: [0.02 + (i % 3 - 1) * 0.1, 3.3, 8.65] as V3,
+  target: [0, 2.62, -0.9] as V3, fov: 58,
+}));
+const PUNCH: [string, number][] = [["watching", 0], ["run", 0], ["prey", 0], ["chase", 0],
+  ["crouching", 0], ["back", 0], ["stop", 0], ["bigger", 0], ["shout", 0], ["children", 0],
+  ["slowly", 0], ["distance", 0], ["attacks", 0], ["feet", 0], ["face", 0], ["father", 0],
+  ["rock", 0], ["survived", 0], ["never", 0], ["tall", 0], ["below", 0]];
 const punchAt = (F: number) => { let v = 0; for (const [w, k] of PUNCH) { const d = F - wf(w, k);
-  if (d >= 0 && d < 22) v = Math.max(v, Math.sin(Math.min(1, d / 22) * Math.PI) * 4.2); } return v; };
+  if (d >= 0 && d < 22) v = Math.max(v, Math.sin(Math.min(1, d / 22) * Math.PI) * 2.2); } return v; };
 const camAt = (F: number): Cam => {
-  const sc = sceneOf(F), q = sceneQ(F), e = q * q * (3 - 2 * q);
-  const base: Cam = { pos: [0.08 + (sc % 3 - 1) * 0.2, 3.3 + (sc % 2) * 0.14, 7.05 - (sc % 2) * 0.3],
-    target: [0.02, 2.66, -0.8], fov: 60 };
-  const dir = new THREE.Vector3(base.pos[0] - base.target[0], base.pos[1] - base.target[1], base.pos[2] - base.target[2]).normalize();
-  const pan = (sc % 2 ? -1 : 1) * 0.36;
-  let a: V3 = [base.pos[0] + dir.x * 0.9 + pan, base.pos[1] + dir.y * 0.9 + 0.24, base.pos[2] + dir.z * 0.9];
-  let b: V3 = [base.pos[0] - dir.x * 0.55 - pan * 0.55, base.pos[1] - dir.y * 0.55 - 0.07, base.pos[2] - dir.z * 0.55];
-  if (sc === SCENES.length - 1) { a = b; b = [0.08, 3.3, 6.6]; }
-  const sway = Math.sin(F * 0.09) * 0.06;
+  const sc = sceneOf(F), q = sceneQ(F), e = ease(q), c = CAMS[sc];
+  const pan = (sc % 2 ? -1 : 1) * 0.16;
+  let a: V3 = [c.pos[0] + pan, c.pos[1] + 0.12, c.pos[2] + 0.42];
+  let b: V3 = [c.pos[0] - pan * 0.6, c.pos[1] - 0.03, c.pos[2] - 0.3];
+  if (sc === 0) { a = [0.3, 3.35, 8.2]; b = [-0.1, 3.25, 7.7]; }
+  const sway = Math.sin(F * 0.085) * 0.028;
+  const tgt: V3 = [c.target[0] + Math.sin(F * 0.06) * 0.025, c.target[1] + Math.sin(F * 0.05) * 0.018, c.target[2]];
+  if (sc === 3) tgt[1] -= 0.3;
   return {
-    pos: [mix(a[0], b[0], e) + sway, mix(a[1], b[1], e) + Math.sin(F * 0.11) * 0.04, mix(a[2], b[2], e)],
-    target: [base.target[0] + Math.sin(F * 0.07) * 0.05, base.target[1] + Math.sin(F * 0.05) * 0.035, base.target[2]],
-    fov: base.fov + mix(1.9, -1.9, e) - punchAt(F),
+    pos: [mix(a[0], b[0], e) + sway, mix(a[1], b[1], e) + Math.sin(F * 0.1) * 0.02, mix(a[2], b[2], e)],
+    target: tgt,
+    fov: c.fov + mix(1.0, -1.0, e) - punchAt(F),
   };
+};
+const heroAt = (sc: number, F: number): { pos: V3; scale: number; rotZ: number } => {
+  const t = F / FPS;
+  const bob = Math.abs(Math.sin(t * 3.4)) * 0.035;
+  if (sc === 1 || sc === 2) return { pos: [-1.22, 1.2 + Math.abs(Math.sin(t * 11)) * 0.045, 0.05], scale: 1.86, rotZ: 0 };
+  if (sc === 3) return { pos: [-1.3, 0.92 + bob, 0.05], scale: 1.86, rotZ: 0 };
+  if (sc === 18 || sc === 19) return { pos: [-0.98, 1.2 + bob, 0.08], scale: 1.84, rotZ: 0 };
+  if (sc === 21) return { pos: [-0.98, 1.2 + bob, 0.08], scale: 1.84, rotZ: 0 };
+  return { pos: [-1.3, 1.2 + bob, 0.05], scale: 1.86, rotZ: 0 };
 };
 
 const Inner: React.FC = () => {
@@ -1000,11 +627,42 @@ const Inner: React.FC = () => {
     const localCam = camD.clone().sub(wrap.position).divideScalar(S.scale);
     const env: Env = { cam: [localCam.x, localCam.y, localCam.z], light: [keyD.x, keyD.y, keyD.z],
       shadow: e.character.shadow, shadowStrength: e.character.shadowStrength, shadowLength: e.character.shadowLength };
-    const g = buildCharacter(animPose(sc, F), heroStyle, env);
+    const pose = animPose(sc, F);
+    if (sc === 7) wrap.add(buildJacketLocal());
+    const g = buildCharacter(pose, heroStyle, env);
     wrap.add(g);
+    if ([13, 14, 16].includes(sc)) {
+      const rock = buildRockLocal();
+      rock.position.set(pose.handR[0] - 0.12, pose.handR[1] + 0.18, pose.handR[2] + 0.05);
+      rock.scale.setScalar(1.15);
+      wrap.add(rock);
+    }
+    if (sc === 13) {
+      const stick = buildStickLocal();
+      stick.position.set(pose.handL[0], pose.handL[1] - 0.1, pose.handL[2]);
+      wrap.add(stick);
+    }
+    // bachay wala dusra character: hero ke saamne alag, mixup nahi
+    let childG: THREE.Group | null = null;
+    if ([9, 16, 20].includes(sc)) {
+      const childWrap = new THREE.Group();
+      const lift = sc === 9;
+      childWrap.position.set(S.pos[0] / D + (lift ? 0.78 : -0.88), (lift ? 1.14 : 0.62) / D, S.pos[2] / D + 0.55);
+      childWrap.scale.setScalar(1.02);
+      const childPose: Pose3 = JSON.parse(JSON.stringify({ hips: [0, 0, 0], turn: 0, ...standFeet,
+        handR: [0.85, 1.7, 0.6], handL: [-0.85, 1.7, 0.6],
+        head: { turn: 0.4, tilt: 0 }, face: panic }));
+      childPose.hips[1] += Math.abs(Math.sin(F / FPS * 5.2)) * 0.04;
+      childPose.handR[1] += Math.sin(F * 2.4) * 0.12;
+      childPose.handL[1] += Math.cos(F * 2.4) * 0.12;
+      childG = buildCharacter(childPose, childStyle, env);
+      childWrap.add(childG);
+      W.chars.add(childWrap);
+      (wrap as unknown as { __childWrap?: THREE.Group }).__childWrap = childWrap;
+    }
     W.chars.add(wrap);
     W.siteLight(W.chars, e); invalidate();
-    return () => { W.chars.remove(wrap); disposeCharacter(g); };
+    return () => { const cw = (wrap as unknown as { __childWrap?: THREE.Group }).__childWrap; if (cw) W.chars.remove(cw); W.chars.remove(wrap); disposeCharacter(g); if (childG) disposeCharacter(childG); };
   });
   return null;
 };
@@ -1024,7 +682,7 @@ const Captions: React.FC = () => {
   const chars = clean.join(" ").length;
   const fontSize = chars > 19 ? 66 : chars > 16 ? 74 : chars > 13 ? 82 : 92;
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1492, pointerEvents: "none" }}>
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1610, pointerEvents: "none" }}>
       <div style={{ maxWidth: 1020, textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontSize, lineHeight: 1.14, fontWeight: 900, transform: `scale(${0.86 + 0.14 * pop})` }}>
         {ch.map((w, k) => { const cur = F >= w.f0 - 1 && F < w.f1 + 2, wp = cur ? Math.min(1, (F - w.f0 + 1) / 3) : 1;
           return <span key={k} style={{ color: cur ? "#c084fc" : "#ffffff", WebkitTextStroke: "12px #2a0a4a", paintOrder: "stroke",
@@ -1043,19 +701,19 @@ const Hook: React.FC = () => {
       <div style={{ textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, lineHeight: 1.1,
         transform: `scale(${0.82 + 0.18 * pop})`,
         color: "#ffffff", WebkitTextStroke: "13px #2a0a4a", paintOrder: "stroke", textShadow: glow }}>
-        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>ONLY SIX</div>
-        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}><span style={{ color: "#fca5a5" }}>INCHES?</span></div>
+        <div style={{ fontSize: 80, whiteSpace: "nowrap" }}>WOULD YOU</div>
+        <div style={{ fontSize: 96, whiteSpace: "nowrap" }}><span style={{ color: "#fca5a5" }}>RUN?</span></div>
       </div>
     </AbsoluteFill>
   );
 };
 
 export const Film: React.FC = () => (
-  <AbsoluteFill style={{ backgroundColor: "#082a38" }}>
+  <AbsoluteFill style={{ backgroundColor: "#543d28" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 400 }}>
       <Inner />
     </ThreeCanvas>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 46%, rgba(0,0,0,0) 58%, rgba(10,10,30,0.35) 100%)", pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 82% 72% at 50% 46%, rgba(0,0,0,0) 58%, rgba(43,29,18,0.35) 100%)", pointerEvents: "none" }} />
     <Hook />
     <Captions />
   </AbsoluteFill>
