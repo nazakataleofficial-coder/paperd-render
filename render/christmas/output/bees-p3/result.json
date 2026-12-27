@@ -1,0 +1,32 @@
+{
+  "label": "bees-p3",
+  "frames": "1852-2777",
+  "frame_count": 926,
+  "duration_s": 30.866666666666667,
+  "render_seconds": 671,
+  "video_bytes": 13046922,
+  "sha256": "2fc7d9329c2c689bc28538851387378469669b8de628ed24e2fff17179948e5c",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64",
+    "part-at.b64"
+  ],
+  "run_id": "52108533300"
+}
