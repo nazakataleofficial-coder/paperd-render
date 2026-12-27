@@ -1,5 +1,5 @@
 
-// PaperD Films survival · "A Tornado Is Coming. Leave the Bridge."
+// PaperD Films survival · "Floodwater Six Inches Deep? Don't Walk In."
 // Character FINAL lock: gol face + wahi torso, patli kaali lakir tangen/baazu,
 // chhote haath 0.48, sirf baal/dressing topic wali. Caption Style 8, hook 5s,
 // camera subject par continuously TEZ, background topic ke hisab se (purple nahi).
@@ -32,29 +32,28 @@ const wf = (word: string, k = 0) => WORDS.filter((w) => norm(w.t) === norm(word)
 
 type SceneCfg = { start: string; chip: string[]; accent: string; prop: string; pose: string; icon: "x" | "tick" | ""; weather: string };
 const SCENES: SceneCfg[] = [
-  { start: "A tornado is", chip: ["HIDE UNDER", "THE BRIDGE?"], accent: "#fca5a5", prop: "tornadoBridge", pose: "panic", icon: "", weather: "wind" },
-  { start: "It looks solid", chip: ["CONCRETE +", "GIRDERS"], accent: "#fde047", prop: "bridge", pose: "gripUp", icon: "", weather: "wind" },
-  { start: "That shelter is", chip: ["AN ILLUSION", "IT KILLS"], accent: "#fca5a5", prop: "bridgeX", pose: "noShake", icon: "x", weather: "wind" },
-  { start: "Climbing under an", chip: ["HIGHER =", "FASTER WIND"], accent: "#fca5a5", prop: "slope", pose: "climb", icon: "x", weather: "wind" },
-  { start: "Worse it makes", chip: ["A STILL TARGET", "FOR DEBRIS"], accent: "#fca5a5", prop: "debrisTarget", pose: "duck", icon: "x", weather: "debris" },
-  { start: "Debris is what", chip: ["WOOD \u00b7 METAL", "GLASS \u00b7 SIGNS"], accent: "#fca5a5", prop: "debris4", pose: "dodge", icon: "x", weather: "debris" },
-  { start: "On May third", chip: ["MAY 3, 1999", "OKLAHOMA"], accent: "#fde047", prop: "calendar", pose: "point", icon: "", weather: "wind" },
-  { start: "Someone died at", chip: ["3 OVERPASSES", "3 DEATHS"], accent: "#fca5a5", prop: "threeBridges", pose: "bow", icon: "x", weather: "wind" },
-  { start: "Others were badly", chip: ["CARS TRAPPED", "DRIVERS BEHIND"], accent: "#fca5a5", prop: "carQueue", pose: "horn", icon: "x", weather: "wind" },
-  { start: "Warnings matter", chip: ["TAKE SHELTER", "DON'T WAIT"], accent: "#fca5a5", prop: "warning", pose: "panic", icon: "x", weather: "wind" },
-  { start: "So leave the", chip: ["LEAVE THE BRIDGE", "FIND A BUILDING"], accent: "#a3e635", prop: "bridgeBuilding", pose: "run", icon: "tick", weather: "wind" },
-  { start: "Lowest floor", chip: ["LOWEST FLOOR", "SMALL ROOM"], accent: "#a3e635", prop: "section", pose: "point", icon: "tick", weather: "" },
-  { start: "Bathroom closet or", chip: ["BATHROOM \u00b7 CLOSET", "HALLWAY"], accent: "#a3e635", prop: "rooms", pose: "recap", icon: "tick", weather: "" },
-  { start: "Cover your head", chip: ["COVER HEAD", "AND NECK"], accent: "#a3e635", prop: "roomCover", pose: "coverSit", icon: "tick", weather: "" },
-  { start: "No building in", chip: ["A CAR IS", "NOT SAFE"], accent: "#fca5a5", prop: "carRed", pose: "backAway", icon: "x", weather: "wind" },
-  { start: "If you cannot", chip: ["SEAT BELT", "ON"], accent: "#fde047", prop: "seatbelt", pose: "belt", icon: "", weather: "" },
-  { start: "Get low below", chip: ["GET LOW", "COVER HEAD"], accent: "#fde047", prop: "carDebris", pose: "duck", icon: "x", weather: "debris" },
-  { start: "Or as a", chip: ["LAST RESORT", "LOW DITCH"], accent: "#fde047", prop: "ditch", pose: "backAway", icon: "", weather: "wind" },
-  { start: "Face down hands", chip: ["FACE DOWN", "HANDS ON HEAD"], accent: "#fde047", prop: "ditch", pose: "lie", icon: "", weather: "wind" },
-  { start: "Never block the", chip: ["NEVER BLOCK", "THE ROAD"], accent: "#a3e635", prop: "road", pose: "point", icon: "tick", weather: "wind" },
-  { start: "Bridge car ditch", chip: ["NONE IS SAFE", "BUILDING FIRST"], accent: "#a3e635", prop: "buildingFirst", pose: "point", icon: "tick", weather: "wind" },
-  { start: "That is the", chip: ["SECONDS", "MATTER"], accent: "#a3e635", prop: "buildingGlow", pose: "shrug", icon: "tick", weather: "" },
-  { start: "Would you have", chip: ["WOULD YOU", "STOP THERE?"], accent: "#fde047", prop: "stormFar", pose: "wave", icon: "", weather: "" },
+  { start: "Only six inches", chip: ["ONLY SIX", "INCHES?"], accent: "#fca5a5", prop: "ruler", pose: "footLift", icon: "x", weather: "rain" },
+  { start: "And never let", chip: ["NEVER LET KIDS", "PLAY IN IT"], accent: "#fca5a5", prop: "puddle", pose: "noShake", icon: "x", weather: "rain" },
+  { start: "Would you walk", chip: ["WOULD YOU", "WALK IN?"], accent: "#fde047", prop: "ruler", pose: "shrug", icon: "", weather: "rain" },
+  { start: "Most people would", chip: ["LOOKS SHALLOW", "LOOKS HARMLESS"], accent: "#fde047", prop: "calmWater", pose: "shrug", icon: "", weather: "" },
+  { start: "That look is", chip: ["THAT LOOK", "IS THE TRAP"], accent: "#fca5a5", prop: "trapWater", pose: "backAway", icon: "x", weather: "rain" },
+  { start: "The National Weather", chip: ["6 INCHES", "KNOCKS YOU DOWN"], accent: "#fca5a5", prop: "knock", pose: "dodge", icon: "x", weather: "rain" },
+  { start: "Twelve inches can", chip: ["12 INCHES", "TAKES THE CAR"], accent: "#fca5a5", prop: "carFloat", pose: "panic", icon: "x", weather: "rain" },
+  { start: "And eighteen to", chip: ["18-24 INCHES", "SWEEPS SUV + TRUCK"], accent: "#fca5a5", prop: "suvFloat", pose: "headGrab", icon: "x", weather: "rain" },
+  { start: "But the depth", chip: ["DEPTH ISN'T", "THE WORST PART"], accent: "#fde047", prop: "darkWater", pose: "lookAround", icon: "", weather: "rain" },
+  { start: "You cannot see", chip: ["YOU CAN'T SEE", "THE ROAD"], accent: "#fca5a5", prop: "crossSection", pose: "point", icon: "x", weather: "" },
+  { start: "The pavement may", chip: ["ROAD WASHED OUT", "HOLE HIDING"], accent: "#fca5a5", prop: "crossHole", pose: "point", icon: "x", weather: "" },
+  { start: "One step and", chip: ["ONE STEP", "GROUND GONE"], accent: "#fca5a5", prop: "holeStep", pose: "footLift", icon: "x", weather: "rain" },
+  { start: "So do not test", chip: ["DON'T TEST IT", "FEET OR TIRES"], accent: "#fca5a5", prop: "feetTires", pose: "noShake", icon: "x", weather: "rain" },
+  { start: "Turn around That", chip: ["TURN AROUND", "THAT'S THE MOVE"], accent: "#a3e635", prop: "uturn", pose: "point", icon: "tick", weather: "" },
+  { start: "Never walk or", chip: ["NEVER WALK", "NEVER DRIVE"], accent: "#fca5a5", prop: "movingWater", pose: "backAway", icon: "x", weather: "rain" },
+  { start: "Never slip around", chip: ["DON'T GO AROUND", "THE BARRIER"], accent: "#fca5a5", prop: "barrier", pose: "noShake", icon: "x", weather: "rain" },
+  { start: "Head for higher", chip: ["HEAD FOR", "HIGHER GROUND"], accent: "#a3e635", prop: "hill", pose: "climb", icon: "tick", weather: "" },
+  { start: "The shortcut through", chip: ["SHORTCUT =", "TRAPPED"], accent: "#fca5a5", prop: "shortcut", pose: "headGrab", icon: "x", weather: "rain" },
+  { start: "Six inches knocks", chip: ["6 = DOWN", "12 = CAR GONE"], accent: "#fde047", prop: "recapBoards", pose: "recap", icon: "", weather: "rain" },
+  { start: "Remember those numbers", chip: ["REMEMBER", "6 AND 12"], accent: "#fde047", prop: "rulerCar", pose: "point", icon: "", weather: "" },
+  { start: "Turn around don't", chip: ["TURN AROUND", "DON'T DROWN"], accent: "#a3e635", prop: "uturn", pose: "point", icon: "tick", weather: "" },
+  { start: "Would you walk in or", chip: ["WALK IN OR", "TURN AROUND?"], accent: "#fde047", prop: "hillWater", pose: "wave", icon: "", weather: "rain" },
 ];
 const STARTS = SCENES.map((s) => seqF(s.start));
 export const BOUNDS = [0, ...STARTS.slice(1).map((f) => Math.max(1, f - 5)), FRAMES];
@@ -62,16 +61,16 @@ const sceneOf = (F: number) => { let sc = 0; for (let i = 0; i < SCENES.length; 
 const sceneQ = (F: number) => { const sc = sceneOf(F); return clamp((F - BOUNDS[sc]) / Math.max(1, BOUNDS[sc + 1] - BOUNDS[sc])); };
 
 const heroStyle: Style3 = {
-  stripeA: "#b91c1c", stripeB: "#fee2e2", bandana: "#7f1d1d", dots: "#fff7ed",
+  stripeA: "#2563eb", stripeB: "#dbeafe", bandana: "#1e3a8a", dots: "#fff7ed",
   skin: "#FFD9B3", skinShade: [0.94, 0.74, 0.58], width: 1.32, size: 1.06,
   mark: { t: "freckles" },
   hat: null,
-  hair: { color: "#2b2118", theta: 0.72, amp: 0.09, spikes: 5, tufts: 2, vol: 0.05 },
+  hair: { color: "#1f160e", theta: 0.92, amp: 0.015, spikes: 0, tufts: 0, vol: 0.012 },
   clothes: [
-    { t: "plain", color: "#dc2626" },
-    { t: "panel", s0: 0.04, s1: 1.16, a: 0.1, color: "#f8fafc" },
-    { t: "buttons", ang: 0.3, s0: 0.3, s1: 0.95, n: 3, r: 0.04, color: "#1e293b" },
-    { t: "band", s0: 0.02, s1: 0.1, color: "#991b1b" },
+    { t: "plain", color: "#1d4ed8" },
+    { t: "panel", s0: 0.04, s1: 1.16, a: 0.07, color: "#172554" },
+    { t: "band", s0: 0.02, s1: 0.12, color: "#38bdf8" },
+    { t: "band", s0: 0.86, s1: 0.98, color: "#fde047" },
   ],
 };
 
@@ -83,7 +82,7 @@ function tex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) 
 }
 const wallTex = tex(1024, 1024, (g) => {
   const gr = g.createLinearGradient(0, 0, 0, 1024);
-  gr.addColorStop(0, "#5a4a3a"); gr.addColorStop(0.55, "#463a2e"); gr.addColorStop(1, "#2e2620");
+  gr.addColorStop(0, "#14586b"); gr.addColorStop(0.55, "#0e4256"); gr.addColorStop(1, "#082a38");
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 46; i++) { // painted storm blobs
     g.fillStyle = `rgba(255,255,255,${0.03 + (i % 4) * 0.02})`;
@@ -95,9 +94,9 @@ const wallTex = tex(1024, 1024, (g) => {
   }
 });
 const groundTex = tex(1024, 512, (g) => {
-  g.fillStyle = "#6b5a44"; g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = "#1c3a42"; g.fillRect(0, 0, 1024, 512);
   for (let i = 0; i < 90; i++) {
-    g.fillStyle = i % 2 ? "rgba(214,211,209,0.18)" : "rgba(68,64,60,0.35)";
+    g.fillStyle = i % 2 ? "rgba(56,189,248,0.28)" : "rgba(8,47,73,0.4)";
     g.beginPath(); g.ellipse((i * 149) % 1024, (i * 97) % 512, 40 + (i % 5) * 22, 10 + (i % 3) * 6, 0, 0, 7); g.fill();
   }
 });
@@ -393,6 +392,105 @@ function rangeMesh() {
   return g;
 }
 
+
+/* ---------------- flood props ---------------- */
+function waterMesh(w = 4.6, h = 0.55, color = "#0e7490", y = 0) {
+  const g = new THREE.Group();
+  const body = mesh(new THREE.BoxGeometry(w, h, 1.5),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.25, transparent: true, opacity: 0.88 }), 0, y + h / 2, 0);
+  body.name = "waterBody"; g.add(body);
+  for (let i = 0; i < 7; i++) {
+    const wave = mesh(new THREE.TorusGeometry(0.34, 0.045, 8, 20, Math.PI), EM("#a5f3fc", 0.75),
+      -w / 2 + 0.4 + i * (w - 0.8) / 6, y + h + 0.02, 0.55, "wave");
+    wave.userData.seed = i * 1.31; g.add(wave);
+  }
+  for (let i = 0; i < 5; i++) {
+    const foam = mesh(new THREE.SphereGeometry(0.09, 12, 8), EM("#ecfeff", 0.7),
+      -w / 2 + 0.6 + i * (w - 1.2) / 4, y + h + 0.03, 0.72, "wave");
+    foam.scale.set(1.8, 0.5, 0.7); foam.userData.seed = i * 2.17; g.add(foam);
+  }
+  return g;
+}
+function rulerMesh(label: string, s = 1) {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(0.62, 3.1, 0.14, M("#fbbf24", 0.6), 0, 1.55, 0, 0.03);
+  for (let i = 0; i < 9; i++) B.box(i % 3 === 0 ? 0.34 : 0.2, 0.05, 0.05, M("#111827", 0.7), -0.12, 0.35 + i * 0.32, 0.1, 0.01);
+  g.add(B.done());
+  const c = chip([label], 1.55, "#fca5a5"); c.position.set(0, 3.55, 0.15); g.add(c);
+  g.scale.setScalar(s); return g;
+}
+function roadMesh(w = 4.6) {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(w, 0.16, 1.7, M("#334155", 0.95), 0, 0.08, 0, 0.03);
+  for (let i = 0; i < 5; i++) B.box(0.55, 0.05, 0.16, EM("#fde047", 0.75), -w / 2 + 0.55 + i * (w - 1.1) / 4, 0.18, 0.25, 0.02);
+  g.add(B.done()); return g;
+}
+function suvMesh(color = "#b91c1c", s = 1) {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(2.75, 0.85, 1.0, M(color, 0.42), 0, 0.78, 0, 0.14);
+  B.box(2.15, 0.8, 0.94, M(color, 0.42), -0.12, 1.55, 0, 0.14);
+  B.box(2.85, 0.22, 1.02, M("#1e293b", 0.6), 0, 0.34, 0, 0.07);
+  B.box(0.34, 0.22, 0.06, EM("#fef9c3", 1.2), 1.32, 0.85, 0.46, 0.05);
+  B.box(0.3, 0.2, 0.06, EM("#ef4444", 1.0), -1.34, 0.88, 0.46, 0.05);
+  g.add(B.done());
+  const win = mesh(new THREE.BoxGeometry(1.85, 0.55, 0.06), EM("#bae6fd", 0.55), -0.12, 1.58, 0.5);
+  g.add(win);
+  for (const wx of [-0.92, 0.95]) {
+    const wheel = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.24, 24), M("#111827", 0.9), wx, 0.4, 0.45);
+    wheel.rotation.x = Math.PI / 2; g.add(wheel);
+    const hub = mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.26, 18), M("#cbd5e1", 0.4), wx, 0.4, 0.46);
+    hub.rotation.x = Math.PI / 2; g.add(hub);
+  }
+  g.scale.setScalar(s); return g;
+}
+function barrierMesh(s = 1) {
+  const g = new THREE.Group(); const B = new Builder();
+  for (let i = 0; i < 6; i++) B.box(0.52, 0.42, 0.14, M(i % 2 ? "#f8fafc" : "#dc2626", 0.65), -1.3 + i * 0.52, 1.55, 0, 0.03, [0, 0, i % 2 ? 0.0 : 0.0]);
+  B.box(3.3, 0.12, 0.1, M("#475569", 0.6), 0, 1.32, -0.05, 0.02);
+  for (const px of [-1.35, 1.35]) { B.cyl(0.07, 1.5, M("#64748b", 0.55), px, 0.75, 0, [0, 0, 0], 10);
+    B.box(0.62, 0.18, 0.5, M("#334155", 0.8), px, 0.09, 0, 0.04); }
+  B.box(0.5, 0.5, 0.12, EM("#f59e0b", 1.1), 0, 2.05, 0, 0.05);
+  g.add(B.done()); g.scale.setScalar(s); return g;
+}
+function uturnMesh(s = 1) {
+  const g = new THREE.Group(); const B = new Builder();
+  B.cyl(0.08, 2.6, M("#64748b", 0.55), 0, 1.3, 0, [0, 0, 0], 12);
+  B.box(1.7, 1.7, 0.12, M("#f8fafc", 0.6), 0, 3.35, 0, 0.08);
+  g.add(B.done());
+  const arc = mesh(new THREE.TorusGeometry(0.52, 0.11, 10, 32, Math.PI * 1.35), EM("#16a34a", 1.0), 0, 3.42, 0.12, "glowPulse");
+  arc.rotation.z = Math.PI * 0.82; g.add(arc);
+  const head = mesh(new THREE.ConeGeometry(0.3, 0.55, 4), EM("#16a34a", 1.0), -0.52, 3.0, 0.12, "glowPulse");
+  head.rotation.z = Math.PI; g.add(head);
+  g.scale.setScalar(s); return g;
+}
+function crossSectionMesh(hole = false) {
+  const g = new THREE.Group(); const B = new Builder();
+  B.box(4.3, 0.55, 0.7, M("#6b5a44", 0.98), 0, 0.28, 0, 0.04);           // mitti neeche
+  B.box(4.3, 0.5, 0.7, M("#8a7355", 0.98), 0, 0.8, 0, 0.04);
+  if (hole) {
+    B.box(1.55, 0.42, 0.72, M("#334155", 0.95), -1.35, 1.26, 0, 0.03); // sadak tukra left
+    B.box(1.25, 0.42, 0.72, M("#334155", 0.95), 1.5, 1.26, 0, 0.03);   // sadak tukra right
+    B.box(1.5, 0.95, 0.66, M("#0b1220", 1), 0.05, 0.85, 0.02, 0.06);    // gaddha andhera
+    for (let i = 0; i < 6; i++) B.ball(0.14, M("#57534e", 0.98), -0.55 + i * 0.24, 0.42 + (i % 2) * 0.16, 0.3);
+  } else {
+    B.box(4.3, 0.42, 0.72, M("#334155", 0.95), 0, 1.26, 0, 0.03);
+    for (let i = 0; i < 5; i++) B.box(0.5, 0.06, 0.1, EM("#fde047", 0.7), -1.7 + i * 0.85, 1.5, 0.3, 0.02);
+  }
+  g.add(B.done());
+  const w = waterMesh(4.3, 0.85, "#155e75", 1.47); w.position.z = 0.1; g.add(w);
+  const c = chip(hole ? ["HOLE", "HIDING"] : ["ROAD?", "CAN'T SEE"], 1.9, "#fca5a5");
+  c.position.set(0.55, 3.35, 0.3); g.add(c);
+  return g;
+}
+function hillMesh(s = 1) {
+  const g = new THREE.Group(); const B = new Builder();
+  B.ball(2.2, M("#166534", 0.98), 0.9, -0.55, -0.5, [1.35, 0.85, 0.7]);
+  B.ball(1.6, M("#15803d", 0.98), 1.35, 0.15, -0.35, [1.25, 0.8, 0.65]);
+  B.box(2.6, 0.22, 0.9, M("#475569", 0.95), 0.55, 0.95, 0.05, 0.06, [0, 0, 0.42]);
+  for (let i = 0; i < 4; i++) B.box(0.34, 0.06, 0.14, EM("#fde047", 0.75), -0.25 + i * 0.55, 0.62 + i * 0.24, 0.42, 0.02, [0, 0, 0.42]);
+  g.add(B.done()); g.scale.setScalar(s); return g;
+}
+
 function buildProp(kind: string): THREE.Group {
   const g = new THREE.Group();
   const add = (o: THREE.Object3D, x = 0, y = 0, z = -0.7) => { o.position.set(x, y, z); g.add(o); return o; };
@@ -492,6 +590,59 @@ function buildProp(kind: string): THREE.Group {
       add(buildingMesh(1.35, 3.3, "#78716c"), 0.95, 0, -1.05); break; }
     case "grass": { add(treeMesh(0.6), 1.75, 0, -1.05); add(cloudMesh("#2f4356", 1.35), 0.2, 5.7, -1.15);
       const b = boltMesh(0.8); add(b, 1.55, 4.2, -0.6); break; }
+    case "ruler": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.5), 0.35, 0.16, -0.45);
+      add(rulerMesh("6 INCH", 1.0), 1.15, 0.1, -0.25); add(cloudMesh("#164e63", 1.3), 0.2, 5.7, -1.15); break; }
+    case "puddle": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(3.4, 0.34, "#0891b2"), 0.75, 0.16, -0.4);
+      const c = chip(["NOT A", "PLAYGROUND"], 2.0, "#fca5a5"); add(c, 0.85, 3.3, -0.2);
+      add(cloudMesh("#164e63", 1.25), 0.2, 5.7, -1.15); break; }
+    case "calmWater": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.42, "#22d3ee"), 0.35, 0.16, -0.45);
+      const sun = mesh(new THREE.SphereGeometry(0.42, 24, 18), EM("#fde047", 1.5), 1.75, 5.0, -1.2, "glowPulse"); g.add(sun); break; }
+    case "trapWater": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.72, "#155e75"), 0.35, 0.16, -0.45);
+      add(rulerMesh("6 INCH", 0.9), 1.35, 0.1, -0.3); add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.75, -1.15); break; }
+    case "knock": { add(roadMesh(), 0.35, 0, -0.55); add(waterMesh(4.6, 0.62, "#0e7490"), 0.35, 0.16, -0.45);
+      add(rulerMesh("6 INCH", 1.05), 1.3, 0.1, -0.25); add(cloudMesh("#0f3d4a", 1.35), 0.1, 5.75, -1.15); break; }
+    case "carFloat": { add(roadMesh(), 0.35, 0, -0.7);
+      const c = carMesh("#2563eb", 1.22); c.name = "floaty"; add(c, 0.6, 0.42, -0.55);
+      add(waterMesh(4.6, 0.85, "#0e7490"), 0.35, 0.16, -0.3);
+      add(rulerMesh("12 INCH", 1.0), -1.32, 0.1, -0.3); add(cloudMesh("#0f3d4a", 1.35), 0.2, 5.75, -1.15); break; }
+    case "suvFloat": { add(roadMesh(), 0.35, 0, -0.7);
+      const c = suvMesh("#b91c1c", 1.12); c.name = "floaty"; add(c, 0.5, 0.5, -0.55);
+      add(waterMesh(4.6, 1.15, "#155e75"), 0.35, 0.16, -0.3);
+      add(rulerMesh("24 INCH", 1.05), -1.35, 0.1, -0.3); add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.8, -1.15); break; }
+    case "darkWater": { add(waterMesh(4.8, 1.5, "#083344"), 0.35, 0.1, -0.5);
+      const c = chip(["WHAT'S", "UNDERNEATH?"], 2.2, "#fde047"); add(c, 0.7, 3.6, -0.2);
+      add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.8, -1.15); break; }
+    case "crossSection": { add(crossSectionMesh(false), 0.55, 0.15, -0.6); break; }
+    case "crossHole": { add(crossSectionMesh(true), 0.55, 0.15, -0.6); break; }
+    case "holeStep": { add(crossSectionMesh(true), 0.75, 0.15, -0.75);
+      add(waterMesh(4.4, 0.55, "#0e7490"), 0.35, 0.9, -0.25); break; }
+    case "feetTires": { add(roadMesh(), 0.35, 0, -0.6); add(waterMesh(4.6, 0.6, "#0e7490"), 0.35, 0.16, -0.4);
+      const tire = mesh(new THREE.TorusGeometry(0.72, 0.3, 14, 32), M("#111827", 0.9), 1.25, 1.55, -0.35, "bob"); g.add(tire);
+      const hub = mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.2, 20), M("#cbd5e1", 0.4), 1.25, 1.55, -0.3, "bob");
+      hub.rotation.x = Math.PI / 2; g.add(hub);
+      const c = chip(["FEET X", "TIRES X"], 2.0, "#fca5a5"); add(c, 1.15, 3.55, -0.2); break; }
+    case "uturn": { add(roadMesh(), 0.35, 0, -0.6); add(uturnMesh(1.05), 1.05, 0, -0.55);
+      add(waterMesh(2.6, 0.45, "#0e7490"), -1.55, 0.16, -0.45); break; }
+    case "movingWater": { add(roadMesh(), 0.35, 0, -0.6); add(waterMesh(4.6, 0.95, "#155e75"), 0.35, 0.16, -0.4);
+      add(barrierMesh(0.85), 1.35, 0.55, -0.75); add(cloudMesh("#0f3d4a", 1.4), 0.2, 5.8, -1.15); break; }
+    case "barrier": { add(roadMesh(), 0.35, 0, -0.6); add(barrierMesh(1.12), 0.85, 0.1, -0.55);
+      add(waterMesh(4.6, 0.7, "#0e7490"), 0.35, 0.16, -0.25);
+      const c = carMesh("#eab308", 0.8); c.name = "carShake"; add(c, -1.75, 0.18, -0.95); break; }
+    case "hill": { add(hillMesh(1.05), 0.75, 0, -0.7); add(waterMesh(3.0, 0.5, "#0e7490"), -1.35, 0.05, -0.4);
+      const sun = mesh(new THREE.SphereGeometry(0.42, 24, 18), EM("#fde047", 1.5), -1.6, 5.1, -1.2, "glowPulse"); g.add(sun); break; }
+    case "shortcut": { add(roadMesh(), 0.35, 0, -0.65);
+      const c = carMesh("#ea580c", 1.05); c.name = "floaty"; add(c, 0.7, 0.35, -0.6);
+      add(waterMesh(4.6, 0.95, "#155e75"), 0.35, 0.16, -0.3);
+      const sign = chip(["SHORT", "CUT ->"], 1.7, "#fca5a5"); sign.rotation.z = -0.18; add(sign, 1.3, 3.0, -0.25); break; }
+    case "recapBoards": { add(roadMesh(), 0.35, 0, -0.6); add(waterMesh(4.6, 0.55, "#0e7490"), 0.35, 0.16, -0.4);
+      const b1 = chip(["6", "DOWN"], 1.5, "#fca5a5"); b1.name = "recapChip"; b1.userData.idx = 0; add(b1, 0.05, 3.7, -0.25);
+      const b2 = chip(["12", "CAR GONE"], 1.7, "#fde047"); b2.name = "recapChip"; b2.userData.idx = 1; add(b2, 1.45, 3.7, -0.25);
+      const b3 = chip(["24", "SUV GONE"], 1.7, "#fca5a5"); b3.name = "recapChip"; b3.userData.idx = 2; add(b3, 0.75, 2.25, -0.25); break; }
+    case "rulerCar": { add(roadMesh(), 0.35, 0, -0.65); add(rulerMesh("6 / 12", 1.0), -0.15, 0.1, -0.3);
+      const c = carMesh("#2563eb", 0.95); c.name = "floaty"; add(c, 1.1, 0.35, -0.6);
+      add(waterMesh(4.6, 0.7, "#0e7490"), 0.35, 0.16, -0.3); break; }
+    case "hillWater": { add(hillMesh(0.95), 1.15, 0, -0.85); add(waterMesh(3.6, 0.6, "#0e7490"), -0.75, 0.05, -0.4);
+      add(uturnMesh(0.8), 1.4, 0.55, -0.6); add(cloudMesh("#164e63", 1.25), -0.3, 5.75, -1.15); break; }
     default: { add(treeMesh(0.9), 1.0, 0, -0.9); break; }
   }
   return g;
@@ -505,7 +656,7 @@ const smile = F_({ mouth: "smile", mouthOpen: 0.7, brows: { ang: 0.1, height: 0.
 const proud = F_({ mouth: "smile", mouthOpen: 0.55, brows: { ang: 0.16, height: 0.02 } });
 const sad = F_({ mouth: "wavy", mouthOpen: 0.4, brows: { ang: -0.28, height: 0.05 } });
 const standFeet = { footR: { p: [-0.35, -1.18, 0.08] as V3, heading: 0 }, footL: { p: [0.35, -1.18, 0.08] as V3, heading: 0 } };
-const BLINKS = [111, 217, 297, 398, 481, 558, 637, 722, 811, 909, 1017, 1129, 1223, 1315, 1428, 1503, 1595, 1707, 1800, 1876, 1980, 2088, 2180, 2262, 2377, 2482, 2578]; // natural blink every 2.5-3.8s (Ali 26 Dec)
+const BLINKS = [95, 193, 307, 421, 524, 609, 723, 823, 910, 1008, 1087, 1194, 1281, 1365, 1458, 1572, 1686, 1800, 1880, 1962, 2060, 2147, 2231, 2337, 2425, 2503, 2590]; // natural blink every 2.5-3.8s (Ali 26 Dec)
 function animPose(sc: number, F: number): Pose3 {
   const t = F / FPS, q = sceneQ(F), kind = SCENES[sc].pose;
   const pose: Pose3 = JSON.parse(JSON.stringify({ hips: [0, 0, 0], turn: 0, ...standFeet, face: smile,
@@ -628,6 +779,56 @@ function heroAt(sc: number, F: number): { pos: V3; scale: number; rotZ: number }
 }
 
 /* ---------------- world ---------------- */
+/* ---- Background style v4 (Ali PASS 27 Dec): 3 layers, rang-bandiyan,
+   converging zameen lakeerein, kata hua foreground prop ---- */
+function bgStyleLayer(): THREE.Group {
+  const g = new THREE.Group();
+  const flat = (w:number,h:number,c:string,x:number,y:number,z:number,rz=0,op=1) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({color:c, transparent:op<1, opacity:op, depthWrite:op>=1}));
+    m.position.set(x,y,z); m.rotation.z=rz; m.userData.noInk=true; g.add(m); return m;
+  };
+  // horizontal rang-bandiyan topic rang par: gehra teal toofan, rescue narangi strip
+  flat(28,0.42,"#fb923c",0,7.95,-3.62);
+  flat(28,1.5,"#0e7490",0,4.9,-3.63,0,0.5);
+  flat(28,0.9,"#164e63",0,2.15,-3.63,0,0.6);
+  // converging zameen lakeerein subject/vanishing point ki taraf
+  for (const sx of [-2.6,-1.3,0,1.3,2.6]) {
+    const len=7.5, ang=Math.atan2(3.2, sx===0?0.001:-sx)*0+Math.atan2(-sx,7.5);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.02,len),
+      new THREE.MeshBasicMaterial({color:"#7dd3fc",transparent:true,opacity:0.45,depthWrite:false}));
+    m.position.set(sx*0.62,0.015,0.4); m.rotation.y=ang; m.userData.noInk=true; g.add(m);
+  }
+  // kata hua foreground prop neeche kinare par (caption ke oopar nahi), saaya right
+  const fg=new THREE.Group(); fg.name="bgFg";
+  // kata road barrier left kinare se, taangein zameen par
+  const board=new THREE.Mesh(new THREE.BoxGeometry(3.2,0.34,0.12),M("#f97316",0.55));
+  board.position.set(-2.45,0.85,2.25); board.rotation.z=0.04; fg.add(board);
+  for (const sx of [-3.55,-2.85,-2.15,-1.45]) {
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.36,0.03),EM("#ffffff",0.45));
+    stripe.position.set(sx,0.85+(sx+2.5)*0.04,2.32); stripe.rotation.z=0.55; fg.add(stripe);
+  }
+  for (const [lx,rz] of [[-3.3,0.2],[-1.75,-0.2]] as [number,number][]) {
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.95,0.12),M("#475569",0.7));
+    leg.position.set(lx,0.38,2.22); leg.rotation.z=rz; fg.add(leg);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.08,0.34),M("#334155",0.8));
+    foot.position.set(lx+(rz>0?-0.12:0.12),-0.03,2.22); fg.add(foot);
+  }
+  // dusra kata prop right kinare: pani kinara, safed jhaag lakeer
+  const waterEdge=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.32,0.75),
+    new THREE.MeshBasicMaterial({color:"#0284c7",transparent:true,opacity:0.78,depthWrite:false}));
+  waterEdge.position.set(2.35,0.1,2.3); waterEdge.userData.noInk=true; fg.add(waterEdge);
+  const foam=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.055,0.09),EM("#e0f2fe",0.55));
+  foam.position.set(2.35,0.29,2.62); fg.add(foam);
+  const foam2=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.04,0.07),EM("#bae6fd",0.4));
+  foam2.position.set(2.55,0.29,2.05); fg.add(foam2);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(1.5,28),
+    new THREE.MeshBasicMaterial({color:"#082a38",transparent:true,opacity:0.32,depthWrite:false}));
+  sh.rotation.x=-Math.PI/2; sh.scale.set(1.25,0.22,1); sh.position.set(-2.05,0.02,2.38); sh.userData.noInk=true; fg.add(sh);
+  g.add(fg);
+  return g;
+}
+
 function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   gl.shadowMap.enabled = false; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.18;
   const L = mountLights(scene, gl);
@@ -635,18 +836,19 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(28, 19), MT(wallTex, 0.95));
   wall.position.set(0, 4.4, -3.7); wall.userData.noInk = true; root.add(wall);
   const key = new THREE.PointLight("#ffe8c0", 18, 22, 1.6); key.position.set(-1.8, 4.8, 3.6); root.add(key);
-  const accent = new THREE.PointLight("#fbbf24", 9, 13, 1.8); accent.position.set(1.7, 4.4, 0.8); root.add(accent);
+  const accent = new THREE.PointLight("#7dd3fc", 9, 13, 1.8); accent.position.set(1.7, 4.4, 0.8); root.add(accent);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 16), MT(groundTex, 0.95));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, 1.7); floor.userData.noInk = true; root.add(floor);
   // distant filled background: hills + far trees/houses
   const bg = new THREE.Group(); root.add(bg);
   const B = new Builder();
-  B.ball(2.6, M("#3f3428", 0.98), -3.4, -0.7, -3.0, [1.5, 0.55, 0.5]);
-  B.ball(3.0, M("#3f3428", 0.98), 3.6, -0.8, -3.1, [1.5, 0.5, 0.5]);
+  B.ball(2.6, M("#1e3a2f", 0.98), -3.4, -0.7, -3.0, [1.5, 0.55, 0.5]);
+  B.ball(3.0, M("#1e3a2f", 0.98), 3.6, -0.8, -3.1, [1.5, 0.5, 0.5]);
   bg.add(B.done(false));
   const farTree = treeMesh(0.5); farTree.position.set(-2.55, 0, -2.3); bg.add(farTree);
   const farTree2 = treeMesh(0.42); farTree2.position.set(2.65, 0, -2.4); bg.add(farTree2);
 
+  root.add(bgStyleLayer());
   const props = SCENES.map((s) => { const p = buildProp(s.prop); root.add(p); return p; });
   const chips = SCENES.map((s) => { const c = chip(s.chip, 2.75, s.accent); c.position.set(0.12, 5.38, 0.25); root.add(c); return c; });
   const xIcon = icon("x", 0.98); xIcon.position.set(1.68, 4.42, 0.1); root.add(xIcon);
@@ -710,6 +912,17 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
       else if (o.name === "carShake") { o.rotation.z = Math.sin(F * 1.35) * 0.012;
         if (!o.userData.basePos) o.userData.basePos = o.position.clone();
         o.position.x = (o.userData.basePos as THREE.Vector3).x + Math.sin(F * 2.7) * 0.012; }
+      else if (o.name === "wave") { const seed = o.userData.seed ?? 0;
+        if (!o.userData.basePos) o.userData.basePos = o.position.clone();
+        const bp = o.userData.basePos as THREE.Vector3;
+        o.position.x = bp.x + Math.sin(t * 3.4 + seed) * 0.16;
+        o.position.y = bp.y + Math.abs(Math.sin(t * 4.6 + seed)) * 0.07; }
+      else if (o.name === "floaty") { if (!o.userData.basePos) o.userData.basePos = o.position.clone();
+        const bp = o.userData.basePos as THREE.Vector3;
+        o.position.x = bp.x + Math.sin(t * 1.6) * 0.22;
+        o.position.y = bp.y + Math.sin(t * 2.8) * 0.09;
+        o.rotation.z = Math.sin(t * 2.2) * 0.045; }
+      else if (o.name === "waterBody") { o.position.y = (o.userData.base as number[])[1] + Math.sin(t * 2.6) * 0.025; }
       else if (o.name === "bob") { const base = o.userData.base as number[];
         o.position.y = base[1] + Math.sin(t * 2.2) * 0.03; }
       else if (o.name === "recapChip") { const idx = o.userData.idx as number;
@@ -731,9 +944,9 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
     load: async () => { /* painted wall background, HDR sky skip (elevator system jaisa) */ },
     update: (sc: number, cam: THREE.PerspectiveCamera) => {
       const e = L.blend("afternoon", "afternoon", 0);
-      e.character.color = "#fff6e8"; e.character.ambient = "#e8f4ee";
+      e.character.color = "#fff6e8"; e.character.ambient = "#dff3f7";
       L.light.fit(cam, 40, 26); scene.userData.camera = cam;
-      INK.color.set("#10231f");
+      INK.color.set("#0a2027");
       return e;
     },
     siteLight: (group: THREE.Object3D, e: { character: { color: string; ambient: string } }) =>
@@ -742,7 +955,7 @@ function mountWorld(scene: THREE.Scene, gl: THREE.WebGLRenderer) {
 }
 
 type Cam = { pos: V3; target: V3; fov: number };
-const PUNCH: [string, number][] = [["tornado",0],["illusion",0],["faster",0],["debris",0],["died",0],["shelter",0],["building",0],["windows",0],["cover",0],["belt",0],["ditch",0],["never",0],["always",0],["below",0]];
+const PUNCH: [string, number][] = [["inches",0],["children",0],["trap",0],["down",0],["car",0],["truck",0],["road",0],["gone",0],["tires",0],["around",0],["barrier",0],["higher",0],["trapped",0],["drown",0],["below",0]];
 const punchAt = (F: number) => { let v = 0; for (const [w, k] of PUNCH) { const d = F - wf(w, k);
   if (d >= 0 && d < 22) v = Math.max(v, Math.sin(Math.min(1, d / 22) * Math.PI) * 4.2); } return v; };
 const camAt = (F: number): Cam => {
@@ -830,15 +1043,15 @@ const Hook: React.FC = () => {
       <div style={{ textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, lineHeight: 1.1,
         transform: `scale(${0.82 + 0.18 * pop})`,
         color: "#ffffff", WebkitTextStroke: "13px #2a0a4a", paintOrder: "stroke", textShadow: glow }}>
-        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>HIDE UNDER</div>
-        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>THE <span style={{ color: "#fca5a5" }}>BRIDGE?</span></div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}>ONLY SIX</div>
+        <div style={{ fontSize: 92, whiteSpace: "nowrap" }}><span style={{ color: "#fca5a5" }}>INCHES?</span></div>
       </div>
     </AbsoluteFill>
   );
 };
 
 export const Film: React.FC = () => (
-  <AbsoluteFill style={{ backgroundColor: "#2e2620" }}>
+  <AbsoluteFill style={{ backgroundColor: "#082a38" }}>
     <ThreeCanvas width={WIDTH} height={HEIGHT} gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 60, near: 0.05, far: 400 }}>
       <Inner />
     </ThreeCanvas>
