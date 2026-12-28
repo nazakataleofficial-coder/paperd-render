@@ -1,0 +1,29 @@
+{
+  "label": "earthquake-p2",
+  "frames": "891-1781",
+  "frame_count": 891,
+  "duration_s": 29.7,
+  "render_seconds": 354,
+  "video_bytes": 10943238,
+  "sha256": "63e58375d4c983c471f32185436b6371b19e8bdfc902fafc54f4666babf90656",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64"
+  ],
+  "run_id": "52223004025"
+}
