@@ -1,0 +1,33 @@
+{
+  "label": "alligator-p1",
+  "frames": "0-904",
+  "frame_count": 905,
+  "duration_s": 30.166666666666668,
+  "render_seconds": 355,
+  "video_bytes": 13412669,
+  "sha256": "cacf4a1f85eca2822c63c9854040a4fa0c25e6792995ebec4f8989abdfe798a4",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64",
+    "part-at.b64",
+    "part-au.b64"
+  ],
+  "run_id": "52344741381"
+}
