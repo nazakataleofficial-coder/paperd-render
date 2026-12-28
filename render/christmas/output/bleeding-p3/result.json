@@ -1,0 +1,29 @@
+{
+  "label": "bleeding-p3",
+  "frames": "1786-2678",
+  "frame_count": 893,
+  "duration_s": 29.766666666666666,
+  "render_seconds": 362,
+  "video_bytes": 11147178,
+  "sha256": "e644108af1a85878d98c03bcdb82d4542c3c5d13dd5e44ac9a5b389071850ae0",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64"
+  ],
+  "run_id": "52397085362"
+}
