@@ -1,0 +1,28 @@
+{
+  "label": "moose-p1",
+  "frames": "0-893",
+  "frame_count": 894,
+  "duration_s": 29.8,
+  "render_seconds": 530,
+  "video_bytes": 10630652,
+  "sha256": "aa816d8d77a3c936339b18d0d265f4b3e9b5a1ccc0d51e26eada9c5e23e2f453",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64"
+  ],
+  "run_id": "52229896466"
+}
