@@ -1,0 +1,29 @@
+{
+  "label": "dog-p3",
+  "frames": "1844-2765",
+  "frame_count": 922,
+  "duration_s": 30.733333333333334,
+  "render_seconds": 366,
+  "video_bytes": 11275415,
+  "sha256": "1cef6c34867b2ac447884be0b964126ca882e79478d4b2f171c59c51ca6c59b1",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64"
+  ],
+  "run_id": "52332740041"
+}
