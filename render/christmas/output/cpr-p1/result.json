@@ -1,0 +1,28 @@
+{
+  "label": "cpr-p1",
+  "frames": "0-911",
+  "frame_count": 912,
+  "duration_s": 30.4,
+  "render_seconds": 712,
+  "video_bytes": 10454207,
+  "sha256": "bd9a24d64a246fea7f4c2e70e389547f0e945eb5655fe2956966a613eba39cd0",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64"
+  ],
+  "run_id": "52248084334"
+}
