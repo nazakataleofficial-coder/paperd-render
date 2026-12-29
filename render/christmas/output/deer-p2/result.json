@@ -1,0 +1,32 @@
+{
+  "label": "deer-p2",
+  "frames": "898-1795",
+  "frame_count": 898,
+  "duration_s": 29.933333333333334,
+  "render_seconds": 505,
+  "video_bytes": 12903538,
+  "sha256": "152454b8de28eaa7ddbbc79d67bf622d73f38bdd41e7e013a35b739b84d8a4a8",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64",
+    "part-at.b64"
+  ],
+  "run_id": "52470077322"
+}
