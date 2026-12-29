@@ -108,8 +108,10 @@ const chipTex = (lines: string[], accent = "#fde047") => tex(640, 320, (g) => {
   g.textAlign = "center";
   const n = lines.length;
   lines.forEach((ln, i) => {
-    const size = ln.length > 17 ? 44 : ln.length > 14 ? 52 : ln.length > 11 ? 62 : ln.length > 8 ? 76 : 100;
+    let size = ln.length > 17 ? 44 : ln.length > 14 ? 52 : ln.length > 11 ? 62 : ln.length > 8 ? 76 : 100;
     g.font = `900 ${size}px Arial`;
+    const tw = g.measureText(ln).width;
+    if (tw > 556) { size = Math.floor(size * 556 / tw); g.font = `900 ${size}px Arial`; }
     g.fillStyle = i === 0 ? accent : "#ffffff";
     g.fillText(ln, 320, 160 + (i - (n - 1) / 2) * 100 + size * 0.36);
   });
@@ -615,8 +617,8 @@ const Hook: React.FC = () => {
       <div style={{ textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, lineHeight: 1.1,
         transform: `scale(${0.82 + 0.18 * pop})`,
         color: "#ffffff", WebkitTextStroke: "13px #2a0a4a", paintOrder: "stroke", textShadow: glow }}>
-        <div style={{ fontSize: 80, whiteSpace: "nowrap" }}>AVALANCHE COMING!</div>
-        <div style={{ fontSize: 88, whiteSpace: "nowrap" }}><span style={{ color: "#fca5a5" }}>DOWNHILL OR SIDEWAYS?</span></div>
+        <div style={{ fontSize: 72, whiteSpace: "nowrap" }}>AVALANCHE COMING!</div>
+        <div style={{ fontSize: 64, whiteSpace: "nowrap" }}><span style={{ color: "#fca5a5" }}>DOWNHILL OR SIDEWAYS?</span></div>
       </div>
     </AbsoluteFill>
   );
