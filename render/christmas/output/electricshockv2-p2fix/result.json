@@ -1,0 +1,28 @@
+{
+  "label": "electricshockv2-p2fix",
+  "frames": "806-1610",
+  "frame_count": 805,
+  "duration_s": 26.833333333333332,
+  "render_seconds": 346,
+  "video_bytes": 10582775,
+  "sha256": "f1116c5e417cadff71a8d0068b30a41614ef7a8240a783e395ae20666b758e3c",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64"
+  ],
+  "run_id": "52565059843"
+}
