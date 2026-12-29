@@ -1,0 +1,33 @@
+{
+  "label": "tireblowout-p2",
+  "frames": "945-1889",
+  "frame_count": 945,
+  "duration_s": 31.5,
+  "render_seconds": 593,
+  "video_bytes": 13961557,
+  "sha256": "1c7b3ed7da141c69d54b007773549e0d4aa7cb4779429c40e3c5fd1698f503fd",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64",
+    "part-at.b64",
+    "part-au.b64"
+  ],
+  "run_id": "52448104478"
+}
