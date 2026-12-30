@@ -1,0 +1,29 @@
+{
+  "label": "hurricane-p2",
+  "frames": "949-1897",
+  "frame_count": 949,
+  "duration_s": 31.633333333333333,
+  "render_seconds": 388,
+  "video_bytes": 11188339,
+  "sha256": "369275eefd81144ffb0f460226670c3d4a34e222071afe7ccfbb83c424d1e8ed",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64"
+  ],
+  "run_id": "52718893718"
+}
