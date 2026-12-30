@@ -1,0 +1,32 @@
+{
+  "label": "heatstroke-p1",
+  "frames": "0-866",
+  "frame_count": 867,
+  "duration_s": 28.9,
+  "render_seconds": 582,
+  "video_bytes": 12721240,
+  "sha256": "723542b927c246e65498817b63851a8b6aea703984b8a30eda8346685fdc03cd",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64",
+    "part-at.b64"
+  ],
+  "run_id": "52725889807"
+}
