@@ -1,0 +1,31 @@
+{
+  "label": "seizure-p1",
+  "frames": "0-913",
+  "frame_count": 914,
+  "duration_s": 30.466666666666665,
+  "render_seconds": 503,
+  "video_bytes": 12292217,
+  "sha256": "42172e595b772cd9593866983f545dfc375ac766980ae09835eebe88e65cdca0",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64"
+  ],
+  "run_id": "52793871115"
+}
