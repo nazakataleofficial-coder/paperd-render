@@ -1,0 +1,33 @@
+{
+  "label": "anaphylaxisfix-p2",
+  "frames": "1003-2005",
+  "frame_count": 1003,
+  "duration_s": 33.43333333333333,
+  "render_seconds": 448,
+  "video_bytes": 13817896,
+  "sha256": "9f8d02eca1422cb687750c54b380c3aa3619b00d94c3857bffbf1f78ffb57390",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64",
+    "part-at.b64",
+    "part-au.b64"
+  ],
+  "run_id": "52765249538"
+}
