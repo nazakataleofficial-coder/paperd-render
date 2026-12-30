@@ -1,0 +1,31 @@
+{
+  "label": "wildfire-p3",
+  "frames": "1940-2910",
+  "frame_count": 971,
+  "duration_s": 32.36666666666667,
+  "render_seconds": 538,
+  "video_bytes": 12525039,
+  "sha256": "d483af816aa1571d11fd734fa5c3f612ca96299ccad9c2f59521cd7627966c78",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64"
+  ],
+  "run_id": "52707917036"
+}
