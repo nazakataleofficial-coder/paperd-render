@@ -1,0 +1,31 @@
+{
+  "label": "anaphylaxis-p3",
+  "frames": "1822-2731",
+  "frame_count": 910,
+  "duration_s": 30.333333333333332,
+  "render_seconds": 365,
+  "video_bytes": 12626359,
+  "sha256": "6d70f556e07543e63e5e936c1dc6c3fabfc19fff00235a48d26dab4f022ac4f4",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64"
+  ],
+  "run_id": "52740440986"
+}
