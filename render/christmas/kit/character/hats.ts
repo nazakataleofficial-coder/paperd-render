@@ -59,8 +59,8 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     g.add(new THREE.Mesh(lathe(CAPD, 56), painted(o.color, light, [0.74, 0.6, 0.66])), new THREE.Mesh(lathe(inflate(CAPD, 0.04), 56), inner));
     if (o.band) { const band = new THREE.Mesh(new THREE.CylinderGeometry(0.425, 0.44, 0.08, 48, 1, true), painted(o.band, light)); band.position.y = 0.04; g.add(band); }
     const vg = new THREE.CylinderGeometry(0.42, 0.42, 0.045, 32, 1, false, -Math.PI / 2, Math.PI); vg.scale(1, 1, 1.15); // visor aankhon se oopar (Ali 27 Dec Bear aankh kami)
-    const visor = new THREE.Mesh(vg, painted(o.visor ?? "#1d1d26", light, [0.7, 0.6, 0.7])); visor.position.set(0, 0.06, 0.28); visor.rotation.x = 0.12; g.add(visor);
-    const vi = new THREE.Mesh(vg.clone().scale(1.05, 1.5, 1.05), inner); vi.position.copy(visor.position); vi.rotation.x = 0.12; g.add(vi);
+    const visor = new THREE.Mesh(vg, painted(o.visor ?? "#1d1d26", light, [0.7, 0.6, 0.7])); visor.position.set(0, 0.22, 0.3); visor.rotation.x = 0.02; // Heatstroke fix 30 Dec: visor aankhon se oopar g.add(visor);
+    const vi = new THREE.Mesh(vg.clone().scale(1.05, 1.5, 1.05), inner); vi.position.copy(visor.position); vi.rotation.x = 0.02; g.add(vi);
     g.position.y = 0.17; g.rotation.x = -0.1; g.scale.setScalar(1.1);
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
