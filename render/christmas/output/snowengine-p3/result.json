@@ -1,0 +1,30 @@
+{
+  "label": "snowengine-p3",
+  "frames": "1806-2706",
+  "frame_count": 901,
+  "duration_s": 30.033333333333335,
+  "render_seconds": 702,
+  "video_bytes": 11799423,
+  "sha256": "697d7621cb1e5c2565f67b4ac9a2cfcffa92ede636d48e4189b959803c325d47",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "52874848149"
+}
