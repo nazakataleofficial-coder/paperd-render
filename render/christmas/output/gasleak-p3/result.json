@@ -1,0 +1,31 @@
+{
+  "label": "gasleak-p3",
+  "frames": "1920-2880",
+  "frame_count": 961,
+  "duration_s": 32.03333333333333,
+  "render_seconds": 568,
+  "video_bytes": 12616973,
+  "sha256": "7b9eb063f1b1cd8ece2167da241c7cd1440e89ad8f65089b4627544d5d4ffab7",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64",
+    "part-as.b64"
+  ],
+  "run_id": "52888546592"
+}
