@@ -1,0 +1,30 @@
+{
+  "label": "hotelfire-p2",
+  "frames": "882-1763",
+  "frame_count": 882,
+  "duration_s": 29.4,
+  "render_seconds": 380,
+  "video_bytes": 11891263,
+  "sha256": "413ada949c2818b9bcf6b0ef3bd80cec118c8e7ee1c4a7263fa34eca4693b6fa",
+  "parts": [
+    "part-aa.b64",
+    "part-ab.b64",
+    "part-ac.b64",
+    "part-ad.b64",
+    "part-ae.b64",
+    "part-af.b64",
+    "part-ag.b64",
+    "part-ah.b64",
+    "part-ai.b64",
+    "part-aj.b64",
+    "part-ak.b64",
+    "part-al.b64",
+    "part-am.b64",
+    "part-an.b64",
+    "part-ao.b64",
+    "part-ap.b64",
+    "part-aq.b64",
+    "part-ar.b64"
+  ],
+  "run_id": "52897000598"
+}
